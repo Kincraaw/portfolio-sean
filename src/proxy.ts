@@ -40,8 +40,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tout sauf les fichiers internes, les fichiers avec extension (CV, images…)
-    // et les fichiers de métadonnées générés (icônes, image de partage).
-    "/((?!_next|.*\\..*|opengraph-image|apple-icon|icon).*)",
+    // Tout sauf les fichiers internes, les fichiers avec extension (CV, images…),
+    // les fichiers de métadonnées générés (icônes, image de partage),
+    // l'administration et l'API.
+    "/((?!_next|admin(?:/|$)|api(?:/|$)|.*\\..*|opengraph-image|apple-icon|icon).*)",
   ],
 };
