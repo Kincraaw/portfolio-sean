@@ -1,6 +1,13 @@
 import { site } from "@/data/site";
 import { getHeroText } from "@/lib/content";
 import { getI18n } from "@/i18n/server";
+import {
+  greetingClass,
+  HeroBadge,
+  HeroTitleText,
+  introClass,
+  titleClass,
+} from "@/components/ui/HeroParts";
 import GithubIcon from "@/components/ui/GithubIcon";
 import InterestsAtom from "@/components/ui/InterestsAtom";
 
@@ -19,33 +26,19 @@ export default async function Hero() {
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-16 py-12 lg:grid-cols-2">
         <div className="animate-fade-up">
-          {hero.availability && (
-            <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-accent/20 bg-accent/5 px-4 py-2">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-              <span className="text-xs uppercase tracking-wide text-accent-soft">
-                {hero.availability}
-              </span>
-            </div>
-          )}
+          {hero.availability && <HeroBadge text={hero.availability} className="mb-8" />}
 
-          <p className="mb-4 text-sm font-medium uppercase tracking-[0.3em] text-subtle">
-            {hero.hello}
-          </p>
+          <p className={`mb-4 ${greetingClass}`}>{hero.hello}</p>
 
           <h1 className="text-6xl font-bold leading-tight tracking-tight md:text-8xl">
             {site.name}<span className="text-accent">.</span>
           </h1>
 
-          <h2 className="mt-5 text-2xl font-semibold text-fg-soft md:text-3xl">
-            {hero.role}{" "}
-            <span className="text-accent">{hero.roleAccent}</span>
-            <br />
-            {hero.roleEnd}
+          <h2 className={`mt-5 ${titleClass}`}>
+            <HeroTitleText {...hero} />
           </h2>
 
-          <p className="mt-7 max-w-lg text-base leading-8 text-muted">
-            {hero.intro}
-          </p>
+          <p className={`mt-7 ${introClass}`}>{hero.intro}</p>
 
           <div className="mt-10 flex flex-wrap gap-4">
             <a

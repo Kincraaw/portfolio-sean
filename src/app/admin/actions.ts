@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { saveHeroTexts } from "@/lib/content";
 import { heroFields, type HeroText } from "@/lib/hero-fields";
 import { requireAdmin } from "@/lib/session";
+import { MissingTranslationKey, translateFrenchToEnglish } from "@/lib/translate";
 
 export async function logout() {
   await auth.api.signOut({ headers: await headers() });
@@ -56,4 +57,42 @@ export async function updateHero(
   revalidatePath("/[lang]", "page");
 
   return { ok: true, message: "Modifications enregistrées." };
+}
+
+export type TranslationResult =
+  | { ok: true; texts: Partial<HeroText> }
+  | { ok: false; message: string };
+
+export async function translateHero(french: Partial<HeroText>): Promise<TranslationResult> {
+  // Chaque traduction consomme le quota : réservé à l'admin.
+  await requireAdmin();
+
+  const texts: Partial<HeroText> = {};
+  const toTranslate: { name: keyof HeroText; value: string }[] = [];
+
+  // On n'accepte que les champs traduisibles, dans la limite de leur longueur.
+  for (const { name, max, translate } of heroFields) {
+    const raw: unknown = french?.[name];
+    if (!translate || typeof raw !== "string") continue;
+
+    const value = raw.trim();
+    if (value.length > max) return { ok: false, message: "Texte trop long pour être traduit." };
+
+    if (value) toTranslate.push({ name, value });
+    else texts[name] = ""; // Champ vidé en français : vidé en anglais.
+  }
+
+  if (toTranslate.length === 0) return { ok: true, texts };
+
+  try {
+    const translations = await translateFrenchToEnglish(toTranslate.map((item) => item.value));
+    toTranslate.forEach(({ name }, index) => (texts[name] = translations[index]));
+    return { ok: true, texts };
+  } catch (error) {
+    if (error instanceof MissingTranslationKey)
+      return { ok: false, message: "Traduction non configurée : ajoutez DEEPL_API_KEY dans .env." };
+
+    console.error("Traduction impossible", error);
+    return { ok: false, message: "La traduction a échoué. Vos textes n’ont pas été modifiés." };
+  }
 }
