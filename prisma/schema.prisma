@@ -79,3 +79,19 @@ model RateLimit {
 
   @@map("rateLimit")
 }
+
+// ---- Contenu du site ----
+
+// Textes du haut de la page d'accueil : une ligne par langue.
+model HeroContent {
+  locale       String   @id
+  availability String
+  hello        String
+  role         String
+  roleAccent   String
+  roleEnd      String
+  intro        String
+  updatedAt    DateTime @updatedAt
+
+  @@map("heroContent")
+}

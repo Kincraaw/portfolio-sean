@@ -1,10 +1,12 @@
 import { site } from "@/data/site";
+import { getHeroText } from "@/lib/content";
 import { getI18n } from "@/i18n/server";
 import GithubIcon from "@/components/ui/GithubIcon";
 import InterestsAtom from "@/components/ui/InterestsAtom";
 
 export default async function Hero() {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
+  const hero = await getHeroText(locale);
 
   return (
     <section
@@ -17,15 +19,17 @@ export default async function Hero() {
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-16 py-12 lg:grid-cols-2">
         <div className="animate-fade-up">
-          <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-accent/20 bg-accent/5 px-4 py-2">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-            <span className="text-xs uppercase tracking-wide text-accent-soft">
-              {t.hero.availability}
-            </span>
-          </div>
+          {hero.availability && (
+            <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-accent/20 bg-accent/5 px-4 py-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
+              <span className="text-xs uppercase tracking-wide text-accent-soft">
+                {hero.availability}
+              </span>
+            </div>
+          )}
 
           <p className="mb-4 text-sm font-medium uppercase tracking-[0.3em] text-subtle">
-            {t.hero.hello}
+            {hero.hello}
           </p>
 
           <h1 className="text-6xl font-bold leading-tight tracking-tight md:text-8xl">
@@ -33,14 +37,14 @@ export default async function Hero() {
           </h1>
 
           <h2 className="mt-5 text-2xl font-semibold text-fg-soft md:text-3xl">
-            {t.hero.role}{" "}
-            <span className="text-accent">{t.hero.roleAccent}</span>
+            {hero.role}{" "}
+            <span className="text-accent">{hero.roleAccent}</span>
             <br />
-            {t.hero.roleEnd}
+            {hero.roleEnd}
           </h2>
 
           <p className="mt-7 max-w-lg text-base leading-8 text-muted">
-            {t.hero.intro}
+            {hero.intro}
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">
