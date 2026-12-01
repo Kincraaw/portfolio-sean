@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { skills } from "@/data/skills";
+import SkillCardContent, { skillCardClass } from "@/components/ui/SkillCard";
 import { getProjectsBySkill } from "@/data/projects";
 import { localePath, tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getSkills, getSkillsHeading } from "@/lib/content";
+import { skillCategories } from "@/lib/skill-fields";
 
 export default async function Skills() {
   const { locale, t } = await getI18n();
+  const [skills, heading] = await Promise.all([getSkills(), getSkillsHeading(locale)]);
 
   return (
     <section id="skills" className="px-6 py-32">
@@ -15,8 +17,8 @@ export default async function Skills() {
         <SectionTitle
           index={2}
           label={t.skills.label}
-          title={t.skills.title}
-          highlight={t.skills.highlight}
+          title={heading.title}
+          highlight={heading.highlight}
           className="reveal mb-14"
         />
 
@@ -29,27 +31,14 @@ export default async function Skills() {
               <Link
                 key={skill.slug}
                 href={localePath(locale, `/competences/${skill.slug}`)}
-                className="group relative rounded-2xl border border-line bg-surface p-7 transition duration-300 hover:-translate-y-2 hover:border-accent/50 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className={`${skillCardClass} transition duration-300 hover:-translate-y-2 hover:border-accent/50 hover:bg-accent/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
               >
-                <ArrowUpRight
-                  size={18}
-                  aria-hidden="true"
-                  className="absolute right-6 top-6 text-subtle transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                <SkillCardContent
+                  position={index + 1}
+                  category={tr(skillCategories[skill.category], locale)}
+                  name={skill.name}
+                  projects={count === 0 ? t.skills.noProject : t.skills.projectCount(count)}
                 />
-
-                <span className="text-xs text-subtle">
-                  {String(index + 1).padStart(2, "0")} / {tr(skill.category, locale)}
-                </span>
-
-                <h3 className="mt-6 text-xl font-semibold text-fg-soft transition group-hover:text-accent">
-                  {skill.name}
-                </h3>
-
-                <p className="mt-2 text-xs text-subtle">
-                  {count === 0 ? t.skills.noProject : t.skills.projectCount(count)}
-                </p>
-
-                <div className="mt-6 h-1 w-10 rounded-full bg-accent transition-all group-hover:w-full" />
               </Link>
             );
           })}

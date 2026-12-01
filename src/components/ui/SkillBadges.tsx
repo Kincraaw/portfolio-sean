@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getSkill } from "@/data/skills";
 import { localePath } from "@/i18n/config";
 import { getLocale } from "@/i18n/server";
+import { getSkills } from "@/lib/content";
 
 type SkillBadgesProps = {
   slugs: string[];
@@ -12,13 +12,13 @@ type SkillBadgesProps = {
 
 /** Liste de technologies ; chaque badge mène à la page de la compétence. */
 export default async function SkillBadges({ slugs, current, size = "md" }: SkillBadgesProps) {
-  const locale = await getLocale();
+  const [locale, skills] = await Promise.all([getLocale(), getSkills()]);
   const padding = size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm";
 
   return (
     <ul className="flex flex-wrap gap-2">
       {slugs.map((slug) => {
-        const skill = getSkill(slug);
+        const skill = skills.find((item) => item.slug === slug);
         if (!skill) return null;
         const isCurrent = skill.slug === current;
 

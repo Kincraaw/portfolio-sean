@@ -112,3 +112,28 @@ model AboutContent {
 
   @@map("aboutContent")
 }
+
+// Compétences. `slug` sert d'adresse à la page et ne change jamais.
+model Skill {
+  slug          String   @id
+  name          String
+  category      String
+  descriptionFr String
+  descriptionEn String
+  position      Int
+  updatedAt     DateTime @updatedAt
+
+  @@map("skill")
+}
+
+// Titre d'une section de la page d'accueil, une ligne par langue.
+model SectionHeading {
+  section   String
+  locale    String
+  title     String
+  highlight String
+  updatedAt DateTime @updatedAt
+
+  @@id([section, locale])
+  @@map("sectionHeading")
+}

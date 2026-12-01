@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
-import { skills } from "@/data/skills";
 import { projects } from "@/data/projects";
 import { locales, localePath } from "@/i18n/config";
+import { getSkills } from "@/lib/content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const skills = await getSkills();
   const lastModified = new Date();
 
   const pages: { path: string; priority: number }[] = [

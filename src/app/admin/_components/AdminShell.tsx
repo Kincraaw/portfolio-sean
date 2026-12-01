@@ -5,6 +5,7 @@ import { logout } from "../actions";
 const pages = [
   { href: "/admin", label: "Haut de page" },
   { href: "/admin/a-propos", label: "À propos" },
+  { href: "/admin/competences", label: "Compétences" },
 ];
 
 export default function AdminShell({

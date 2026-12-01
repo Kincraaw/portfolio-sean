@@ -34,7 +34,7 @@ src/
 │   └── ui/              # Petits composants réutilisables
 └── data/                # Contenu du site (à modifier ici)
     ├── site.ts          # Nom, email, réseaux, chemin du CV
-    ├── skills.ts        # Compétences
+    ├── skills.ts        # Compétences d’origine (désormais gérées dans /admin)
     ├── projects.ts      # Projets
     └── interests.ts     # Centres d'intérêt
 ```
@@ -48,7 +48,8 @@ automatiquement dans la section Projets et sur la page de chaque compétence.
 ### Modifier un texte
 
 - Textes de l'interface (titres, boutons…) : `src/i18n/dictionaries.ts`
-- Contenu (projets, compétences, parcours) : `src/data/`
+- Haut de page, « À propos » et compétences : depuis l’administration (`/admin`)
+- Projets et parcours : `src/data/`
 
 ### Changer les couleurs
 

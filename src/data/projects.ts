@@ -11,7 +11,7 @@ export type Project = {
   summary: Localized;
   /** Un paragraphe par entrée */
   description: Localized<string[]>;
-  /** Slugs des compétences utilisées (voir src/data/skills.ts) */
+  /** Slugs des compétences utilisées (gérées dans /admin/competences) */
   skills: string[];
   github?: string;
   demo?: string;

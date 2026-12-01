@@ -6,23 +6,27 @@ import { ArrowUpRight, FolderOpen } from "lucide-react";
 import SubPage from "@/components/layout/SubPage";
 import SkillBadges from "@/components/ui/SkillBadges";
 import ProjectLinks from "@/components/ui/ProjectLinks";
-import { getSkill, skills } from "@/data/skills";
 import { getProjectsBySkill } from "@/data/projects";
 import { alternatesFor, localePath, tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getSkills } from "@/lib/content";
+import { skillCategories } from "@/lib/skill-fields";
 
-// Une page par compétence (et par langue) générée au build ; le reste → 404.
-export const dynamicParams = false;
+// Les pages sont générées au build. Une compétence ajoutée ensuite dans l'admin
+// a sa page créée à la première visite ; une adresse inconnue → 404.
+export async function generateStaticParams() {
+  return (await getSkills()).map((skill) => ({ slug: skill.slug }));
+}
 
-export function generateStaticParams() {
-  return skills.map((skill) => ({ slug: skill.slug }));
+async function findSkill(slug: string) {
+  return (await getSkills()).find((skill) => skill.slug === slug);
 }
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/competences/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const skill = getSkill(slug);
+  const skill = await findSkill(slug);
   if (!skill) return {};
   const { locale, t } = await getI18n();
 
@@ -35,7 +39,7 @@ export async function generateMetadata(
 
 export default async function SkillPage(props: PageProps<"/[lang]/competences/[slug]">) {
   const { slug } = await props.params;
-  const skill = getSkill(slug);
+  const skill = await findSkill(slug);
   if (!skill) notFound();
 
   const { locale, t } = await getI18n();
@@ -44,7 +48,7 @@ export default async function SkillPage(props: PageProps<"/[lang]/competences/[s
   return (
     <SubPage back={{ href: localePath(locale, "/#skills"), label: t.skillPage.back }}>
       <p className="mb-4 mt-10 text-sm uppercase tracking-[0.3em] text-accent">
-        {t.skillPage.skill} — {tr(skill.category, locale)}
+        {t.skillPage.skill} — {tr(skillCategories[skill.category], locale)}
       </p>
 
       <h1 className="text-5xl font-bold tracking-tight md:text-7xl">

@@ -1,26 +1,12 @@
-import type { Localized } from "@/i18n/config";
+// Compétences d'origine. Le site lit la base de données (gérée dans /admin) :
+// cette liste ne sert que si aucune base n'est configurée.
+import type { Skill } from "@/lib/skill-fields";
 
-const categories = {
-  frontend: { fr: "Frontend", en: "Frontend" },
-  backend: { fr: "Backend", en: "Backend" },
-  language: { fr: "Langage", en: "Language" },
-  design: { fr: "Design", en: "Design" },
-  tools: { fr: "Outils", en: "Tools" },
-} satisfies Record<string, Localized>;
-
-export type Skill = {
-  /** Utilisé dans l'URL : /<langue>/competences/<slug> */
-  slug: string;
-  name: string;
-  category: Localized;
-  description: Localized;
-};
-
-export const skills: Skill[] = [
+export const defaultSkills: Skill[] = [
   {
     slug: "react",
     name: "React.js",
-    category: categories.frontend,
+    category: "frontend",
     description: {
       fr: "Ma bibliothèque principale côté front : je l’ai utilisée deux ans en alternance pour construire le dashboard client d’Alphalink.",
       en: "My main front-end library: I used it for two years of work-study to build Alphalink’s customer dashboard.",
@@ -29,7 +15,7 @@ export const skills: Skill[] = [
   {
     slug: "nextjs",
     name: "Next.js",
-    category: categories.frontend,
+    category: "frontend",
     description: {
       fr: "Framework React pour créer des sites rapides, avec rendu serveur et routing intégré. Ce portfolio est construit avec.",
       en: "React framework for fast websites, with server rendering and built-in routing. This portfolio is built with it.",
@@ -38,7 +24,7 @@ export const skills: Skill[] = [
   {
     slug: "typescript",
     name: "TypeScript",
-    category: categories.language,
+    category: "language",
     description: {
       fr: "JavaScript typé : moins de bugs, un code plus lisible et plus facile à maintenir.",
       en: "Typed JavaScript: fewer bugs, and code that is easier to read and maintain.",
@@ -47,7 +33,7 @@ export const skills: Skill[] = [
   {
     slug: "javascript",
     name: "JavaScript",
-    category: categories.language,
+    category: "language",
     description: {
       fr: "Le langage du web, que j’utilise aussi bien pour des sites classiques que dans React.",
       en: "The language of the web, which I use both for classic websites and inside React.",
@@ -56,7 +42,7 @@ export const skills: Skill[] = [
   {
     slug: "tailwind",
     name: "Tailwind CSS",
-    category: categories.design,
+    category: "design",
     description: {
       fr: "Framework CSS utilitaire pour des interfaces responsives et cohérentes, rapidement.",
       en: "Utility-first CSS framework for responsive, consistent interfaces — fast.",
@@ -65,7 +51,7 @@ export const skills: Skill[] = [
   {
     slug: "html-css",
     name: "HTML / CSS",
-    category: categories.frontend,
+    category: "frontend",
     description: {
       fr: "Les fondations de toute page web : structure, mise en page et style.",
       en: "The foundations of every web page: structure, layout and style.",
@@ -74,7 +60,7 @@ export const skills: Skill[] = [
   {
     slug: "php",
     name: "PHP",
-    category: categories.backend,
+    category: "backend",
     description: {
       fr: "Langage côté serveur que j’utilise pour des sites dynamiques reliés à une base de données.",
       en: "Server-side language I use for dynamic websites backed by a database.",
@@ -83,7 +69,7 @@ export const skills: Skill[] = [
   {
     slug: "sql",
     name: "SQL",
-    category: categories.backend,
+    category: "backend",
     description: {
       fr: "Conception et interrogation de bases de données relationnelles.",
       en: "Designing and querying relational databases.",
@@ -92,7 +78,7 @@ export const skills: Skill[] = [
   {
     slug: "git",
     name: "Git / GitHub",
-    category: categories.tools,
+    category: "tools",
     description: {
       fr: "Versionnage du code, branches dédiées et travail en équipe sur GitHub (avec GitKraken).",
       en: "Version control, feature branches and teamwork on GitHub (with GitKraken).",
@@ -101,7 +87,7 @@ export const skills: Skill[] = [
   {
     slug: "jira",
     name: "JIRA",
-    category: categories.tools,
+    category: "tools",
     description: {
       fr: "Suivi de projet et organisation des tâches en méthode agile.",
       en: "Project tracking and agile task management.",
@@ -110,14 +96,10 @@ export const skills: Skill[] = [
   {
     slug: "canva",
     name: "Canva",
-    category: categories.design,
+    category: "design",
     description: {
       fr: "Création de visuels et de supports de communication (webmarketing).",
       en: "Designing visuals and marketing materials (web marketing).",
     },
   },
 ];
-
-export function getSkill(slug: string) {
-  return skills.find((skill) => skill.slug === slug);
-}

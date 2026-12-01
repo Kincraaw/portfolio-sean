@@ -1,11 +1,19 @@
 // Lecture et écriture du contenu du site (côté serveur uniquement).
 import "server-only";
+import { cache } from "react";
 import { site } from "@/data/site";
+import { defaultSkills } from "@/data/skills";
 import type { Locale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { AboutText } from "./about-fields";
 import { db } from "./db";
 import { heroFields, type HeroText } from "./hero-fields";
+import {
+  isCategory,
+  type Heading,
+  type Skill,
+  type SkillsPayload,
+} from "./skill-fields";
 
 function pickHeroText(source: HeroText): HeroText {
   return Object.fromEntries(
@@ -73,4 +81,54 @@ export async function saveAboutTexts(texts: Record<Locale, AboutText>) {
       }),
     ),
   );
+}
+
+/** Compétences dans l'ordre choisi dans l'admin (une seule lecture par affichage). */
+export const getSkills = cache(async (): Promise<Skill[]> => {
+  if (!process.env.DATABASE_URL) return defaultSkills;
+
+  const rows = await db.skill.findMany({ orderBy: { position: "asc" } });
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    category: isCategory(row.category) ? row.category : "tools",
+    description: { fr: row.descriptionFr, en: row.descriptionEn },
+  }));
+});
+
+export async function getSkillsHeading(locale: Locale): Promise<Heading> {
+  const saved = process.env.DATABASE_URL
+    ? await db.sectionHeading.findUnique({
+        where: { section_locale: { section: "skills", locale } },
+      })
+    : null;
+  const { title, highlight } = saved ?? dictionaries[locale].skills;
+  return { title, highlight };
+}
+
+/** Remplace la liste (ajouts, modifications, suppressions, ordre) et le titre. */
+export async function saveSkillsSection(
+  headings: SkillsPayload["headings"],
+  list: Skill[],
+) {
+  await db.$transaction([
+    db.skill.deleteMany({ where: { slug: { notIn: list.map((skill) => skill.slug) } } }),
+    ...list.map(({ slug, name, category, description }, position) => {
+      const data = {
+        name,
+        category,
+        descriptionFr: description.fr,
+        descriptionEn: description.en,
+        position,
+      };
+      return db.skill.upsert({ where: { slug }, create: { slug, ...data }, update: data });
+    }),
+    ...Object.entries(headings).map(([locale, heading]) =>
+      db.sectionHeading.upsert({
+        where: { section_locale: { section: "skills", locale } },
+        create: { section: "skills", locale, ...heading },
+        update: heading,
+      }),
+    ),
+  ]);
 }
