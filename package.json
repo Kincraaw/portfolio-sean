@@ -21,13 +21,13 @@
     "@dnd-kit/utilities": "3.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "@tailwindcss/postcss": "^4.3.4",
+    "@tailwindcss/postcss": "^4.3.5",
     "@vercel/blob": "2.9.0",
     "better-auth": "1.7.29",
-    "lucide-react": "^1.68.0",
+    "lucide-react": "^1.83.0",
     "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "0.0.1"
   },
   "devDependencies": {
