@@ -42,11 +42,6 @@ export type ProjectsPayload = {
   projects: (Omit<Project, "slug"> & { slug: string | null })[];
 };
 
-// Images : 4 Mo au maximum (la limite d'envoi de Vercel est de 4,5 Mo).
-export const maxImageBytes = 4 * 1024 * 1024;
-export const imageNamePattern = /^[0-9a-f-]{36}\.(png|jpg|webp)$/;
-export const imageUrl = (name: string) => `/api/images/${name}`;
-
 export const paragraphs = (text: string) =>
   text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 

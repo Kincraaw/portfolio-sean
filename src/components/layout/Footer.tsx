@@ -1,12 +1,15 @@
 import { Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { getI18n } from "@/i18n/server";
+import { getHeading, getSettings } from "@/lib/content";
+import { githubUrl } from "@/lib/settings-fields";
 import GithubIcon from "@/components/ui/GithubIcon";
 import ContactForm from "@/components/ui/ContactForm";
 
 export default async function Footer() {
-  const { t } = await getI18n();
-  const { github } = site.socials;
+  const { locale, t } = await getI18n();
+  const [settings, heading] = await Promise.all([getSettings(), getHeading("contact", locale)]);
+  const { email, githubUsername } = settings;
 
   return (
     <footer id="contact" className="border-t border-line px-6 py-20">
@@ -18,27 +21,29 @@ export default async function Footer() {
             </p>
 
             <h2 className="text-4xl font-bold md:text-6xl">
-              {t.contact.title}
-              <span className="text-accent"> {t.contact.highlight}</span>
+              {heading.title}
+              <span className="text-accent"> {heading.highlight}</span>
             </h2>
 
-            <p className="mt-6 max-w-xl leading-8 text-muted">{t.contact.intro}</p>
+            {settings.contactIntro[locale] && (
+              <p className="mt-6 max-w-xl leading-8 text-muted">{settings.contactIntro[locale]}</p>
+            )}
 
             <ul className="mt-10 space-y-4">
               <li>
                 <a
-                  href={`mailto:${site.email}`}
+                  href={`mailto:${email}`}
                   className="group inline-flex items-center gap-4 text-fg-soft transition hover:text-accent"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line-strong transition group-hover:border-accent">
                     <Mail size={20} aria-hidden="true" />
                   </span>
-                  {site.email}
+                  {email}
                 </a>
               </li>
               <li>
                 <a
-                  href={github.url}
+                  href={githubUrl(githubUsername)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-4 text-fg-soft transition hover:text-accent"
@@ -46,13 +51,13 @@ export default async function Footer() {
                   <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line-strong transition group-hover:border-accent">
                     <GithubIcon size={20} />
                   </span>
-                  github.com/{github.username}
+                  github.com/{githubUsername}
                 </a>
               </li>
             </ul>
           </div>
 
-          <ContactForm />
+          <ContactForm email={email} subjects={settings.subjects[locale]} />
         </div>
 
         <div className="mt-24 flex flex-col justify-between gap-4 border-t border-line pt-8 text-sm text-subtle md:flex-row">

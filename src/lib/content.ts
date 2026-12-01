@@ -1,6 +1,7 @@
 // Lecture et écriture du contenu du site (côté serveur uniquement).
 import "server-only";
 import { cache } from "react";
+import { education, experiences, type TimelineItem } from "@/data/experience";
 import { site } from "@/data/site";
 import { defaultProjects } from "@/data/projects";
 import { defaultSkills } from "@/data/skills";
@@ -8,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { AboutText } from "./about-fields";
 import { db } from "./db";
+import type { ExperiencePayload, SiteSettings, TimelineEntry } from "./settings-fields";
 import { heroFields, type HeroText } from "./hero-fields";
 import type { Project, ProjectsPayload } from "./project-fields";
 import {
@@ -98,7 +100,7 @@ export const getSkills = cache(async (): Promise<Skill[]> => {
   }));
 });
 
-type HeadedSection = "skills" | "projects";
+type HeadedSection = "skills" | "projects" | "experience" | "cv" | "contact";
 
 export async function getHeading(section: HeadedSection, locale: Locale): Promise<Heading> {
   const saved = process.env.DATABASE_URL
@@ -108,7 +110,7 @@ export async function getHeading(section: HeadedSection, locale: Locale): Promis
   return { title, highlight };
 }
 
-function headingWrites(section: HeadedSection, headings: SkillsPayload["headings"]) {
+export function headingWrites(section: HeadedSection, headings: SkillsPayload["headings"]) {
   return Object.entries(headings).map(([locale, heading]) =>
     db.sectionHeading.upsert({
       where: { section_locale: { section, locale } },
@@ -182,4 +184,108 @@ export async function saveProjectsSection(
     }),
     ...headingWrites("projects", headings),
   ]);
+}
+
+const fromCode = (item: TimelineItem): TimelineEntry => ({
+  title: item.title,
+  place: item.place,
+  period: item.period,
+  details: {
+    fr: (item.details?.fr ?? []).join("\n"),
+    en: (item.details?.en ?? []).join("\n"),
+  },
+});
+
+export const getTimeline = cache(async () => {
+  if (!process.env.DATABASE_URL)
+    return { jobs: experiences.map(fromCode), education: education.map(fromCode) };
+
+  const rows = await db.timelineEntry.findMany({ orderBy: { position: "asc" } });
+  const pick = (kind: string): TimelineEntry[] =>
+    rows
+      .filter((row) => row.kind === kind)
+      .map((row) => ({
+        title: { fr: row.titleFr, en: row.titleEn },
+        place: { fr: row.placeFr, en: row.placeEn },
+        period: { fr: row.periodFr, en: row.periodEn },
+        details: { fr: row.detailsFr, en: row.detailsEn },
+      }));
+
+  return { jobs: pick("job"), education: pick("education") };
+});
+
+export async function saveExperienceSection({ headings, jobs, education }: ExperiencePayload) {
+  const rows = (kind: string, list: TimelineEntry[]) =>
+    list.map((entry, position) => ({
+      kind,
+      position,
+      titleFr: entry.title.fr,
+      titleEn: entry.title.en,
+      placeFr: entry.place.fr,
+      placeEn: entry.place.en,
+      periodFr: entry.period.fr,
+      periodEn: entry.period.en,
+      detailsFr: entry.details.fr,
+      detailsEn: entry.details.en,
+    }));
+
+  // La liste est remplacée en entier, dans une seule transaction.
+  await db.$transaction([
+    db.timelineEntry.deleteMany(),
+    db.timelineEntry.createMany({
+      data: [...rows("job", jobs), ...rows("education", education)],
+    }),
+    ...headingWrites("experience", headings),
+  ]);
+}
+
+/** Réglages enregistrés dans l'admin, sinon ceux du code. */
+export const getSettings = cache(async (): Promise<SiteSettings> => {
+  const row = process.env.DATABASE_URL
+    ? await db.siteSettings.findUnique({ where: { id: "site" } })
+    : null;
+
+  const { fr, en } = dictionaries;
+  if (!row)
+    return {
+      email: site.email,
+      githubUsername: site.socials.github.username,
+      cvFile: "",
+      cvIntro: { fr: fr.cv.intro, en: en.cv.intro },
+      contactIntro: { fr: fr.contact.intro, en: en.contact.intro },
+      subjects: { fr: fr.contact.form.subjects, en: en.contact.form.subjects },
+      description: { fr: fr.meta.description, en: en.meta.description },
+    };
+
+  return {
+    email: row.email,
+    githubUsername: row.githubUsername,
+    cvFile: row.cvFile,
+    cvIntro: { fr: row.cvIntroFr, en: row.cvIntroEn },
+    contactIntro: { fr: row.contactIntroFr, en: row.contactIntroEn },
+    subjects: { fr: row.subjectsFr, en: row.subjectsEn },
+    description: { fr: row.descriptionFr, en: row.descriptionEn },
+  };
+});
+
+/** Enregistre une partie des réglages, sans toucher au reste. */
+export async function settingsWrite(change: Partial<SiteSettings>) {
+  const next = { ...(await getSettings()), ...change };
+  const data = {
+    email: next.email,
+    githubUsername: next.githubUsername,
+    cvFile: next.cvFile,
+    cvIntroFr: next.cvIntro.fr,
+    cvIntroEn: next.cvIntro.en,
+    contactIntroFr: next.contactIntro.fr,
+    contactIntroEn: next.contactIntro.en,
+    subjectsFr: next.subjects.fr,
+    subjectsEn: next.subjects.en,
+    descriptionFr: next.description.fr,
+    descriptionEn: next.description.en,
+  };
+  // Enveloppé dans un objet : l'écriture ne part qu'avec la transaction.
+  return {
+    query: db.siteSettings.upsert({ where: { id: "site" }, create: { id: "site", ...data }, update: data }),
+  };
 }

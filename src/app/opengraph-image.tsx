@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 import { dictionaries } from "@/i18n/dictionaries";
+import { getHeroText, getSkills } from "@/lib/content";
 
 // Image d'aperçu affichée quand le lien du site est partagé
 // (LinkedIn, Discord, WhatsApp, X…). Une seule image, en français.
@@ -9,9 +10,11 @@ export const alt = `${site.fullName} — ${t.meta.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const stack = ["React", "Next.js", "TypeScript", "PHP", "SQL"];
+export default async function OpengraphImage() {
+  const [{ availability }, skills] = await Promise.all([getHeroText("fr"), getSkills()]);
+  // Les cinq premières compétences de la liste.
+  const stack = skills.slice(0, 5).map((skill) => skill.name);
 
-export default function OpengraphImage() {
   return new ImageResponse(
     (
       <div
@@ -29,22 +32,26 @@ export default function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            alignSelf: "flex-start",
-            padding: "12px 24px",
-            borderRadius: 999,
-            border: "2px solid rgba(34,211,238,0.35)",
-            color: "#67e8f9",
-            fontSize: 24,
-          }}
-        >
-          <div style={{ width: 14, height: 14, borderRadius: 999, background: "#4ade80" }} />
-          {t.hero.availability}
-        </div>
+        {availability ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              alignSelf: "flex-start",
+              padding: "12px 24px",
+              borderRadius: 999,
+              border: "2px solid rgba(34,211,238,0.35)",
+              color: "#67e8f9",
+              fontSize: 24,
+            }}
+          >
+            <div style={{ width: 14, height: 14, borderRadius: 999, background: "#4ade80" }} />
+            {availability}
+          </div>
+        ) : (
+          <div style={{ display: "flex" }} />
+        )}
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 96, fontWeight: 700, lineHeight: 1.05 }}>

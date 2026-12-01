@@ -22,3 +22,14 @@ export function cleanHeadings(input: SkillsPayload["headings"] | undefined) {
   }
   return { headings };
 }
+
+/** Texte français et anglais vérifié, ou null. */
+export function cleanLocalized(
+  value: Partial<Record<string, unknown>> | undefined,
+  max: number,
+  required = true,
+) {
+  const fr = clean(value?.fr, max, required);
+  const en = clean(value?.en, max, required);
+  return fr === null || en === null ? null : { fr, en };
+}

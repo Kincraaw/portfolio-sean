@@ -88,6 +88,7 @@ export async function saveSkills(payload: SkillsPayload): Promise<SkillsResult> 
   // Accueil, pages des compétences, badges des projets et plan du site.
   revalidatePath("/[lang]", "layout");
   revalidatePath("/sitemap.xml");
+  revalidatePath("/opengraph-image");
 
   return { ok: true, message: "Modifications enregistrées.", slugs: saved.map((s) => s.slug) };
 }

@@ -3,9 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { locales, type Localized } from "@/i18n/config";
 import { getProjects, getSkills, saveProjectsSection } from "@/lib/content";
+import { imageNamePattern, maxFileBytes } from "@/lib/files";
 import {
-  imageNamePattern,
-  maxImageBytes,
   projectLimits,
   projectLinks,
   projectTexts,
@@ -14,7 +13,7 @@ import {
 } from "@/lib/project-fields";
 import { requireAdmin } from "@/lib/session";
 import { slugify } from "@/lib/skill-fields";
-import { deleteImage, detectImage, readImage, saveImage } from "@/lib/storage";
+import { deleteFile, detectType, readStoredFile, saveFile } from "@/lib/storage";
 import { clean, cleanHeadings } from "@/lib/validation";
 
 export type ImageResult = { ok: true; name: string } | { ok: false; message: string };
@@ -24,14 +23,14 @@ export async function uploadImage(formData: FormData): Promise<ImageResult> {
 
   const file = formData.get("image");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Aucun fichier reçu." };
-  if (file.size > maxImageBytes) return { ok: false, message: "Image trop lourde : 4 Mo maximum." };
+  if (file.size > maxFileBytes) return { ok: false, message: "Image trop lourde : 4 Mo maximum." };
 
   const data = Buffer.from(await file.arrayBuffer());
-  const extension = detectImage(data);
-  if (!extension) return { ok: false, message: "Format refusé : PNG, JPEG ou WebP uniquement." };
+  const extension = detectType(data);
+  if (!extension || extension === "pdf") return { ok: false, message: "Format refusé : PNG, JPEG ou WebP uniquement." };
 
   try {
-    return { ok: true, name: await saveImage(data, extension) };
+    return { ok: true, name: await saveFile(data, extension) };
   } catch (cause) {
     console.error("Envoi d’image impossible", cause);
     return { ok: false, message: "L’envoi a échoué. Réessayez." };
@@ -103,7 +102,7 @@ export async function saveProjects(payload: ProjectsPayload): Promise<ProjectsRe
       return fail(`${where} : technologies périmées, rechargez la page.`);
 
     const image = item.image;
-    if (image !== "" && !(typeof image === "string" && imageNamePattern.test(image) && (await readImage(image))))
+    if (image !== "" && !(typeof image === "string" && imageNamePattern.test(image) && (await readStoredFile(image))))
       return fail(`${where} : image introuvable, envoyez-la de nouveau.`);
 
     if (item.slug !== null) {
@@ -136,7 +135,7 @@ export async function saveProjects(payload: ProjectsPayload): Promise<ProjectsRe
   // Supprime les images qui ne servent plus à aucun projet.
   const used = new Set(saved.map((project) => project.image));
   await Promise.all(
-    existing.filter(({ image }) => image && !used.has(image)).map(({ image }) => deleteImage(image)),
+    existing.filter(({ image }) => image && !used.has(image)).map(({ image }) => deleteFile(image)),
   );
 
   revalidatePath("/[lang]", "layout");

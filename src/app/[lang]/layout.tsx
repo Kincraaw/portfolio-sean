@@ -3,6 +3,8 @@ import "../globals.css";
 import { site } from "@/data/site";
 import { alternatesFor, locales } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getSettings } from "@/lib/content";
+import { githubUrl } from "@/lib/settings-fields";
 
 // Une version de chaque page est générée au build pour « fr » et « en ».
 export function generateStaticParams() {
@@ -12,12 +14,14 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
   const title = `${site.fullName} | ${t.meta.role}`;
+  const settings = await getSettings();
+  const description = settings.description[locale];
 
   return {
     metadataBase: new URL(site.url),
     title: { default: title, template: `%s | ${site.fullName}` },
-    description: t.meta.description,
-    authors: [{ name: site.fullName, url: site.socials.github.url }],
+    description,
+    authors: [{ name: site.fullName, url: githubUrl(settings.githubUsername) }],
     alternates: alternatesFor(locale),
     openGraph: {
       type: "website",
@@ -25,12 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
       alternateLocale: locale === "fr" ? "en_US" : "fr_FR",
       siteName: site.fullName,
       title,
-      description: t.meta.description,
+      description,
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description: t.meta.description,
+      description,
     },
   };
 }

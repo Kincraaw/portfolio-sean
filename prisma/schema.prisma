@@ -159,3 +159,40 @@ model Project {
 
   @@map("project")
 }
+
+// Parcours : expériences ("job") et formations ("education").
+// Les missions : une par ligne.
+model TimelineEntry {
+  id        String @id @default(cuid())
+  kind      String
+  titleFr   String
+  titleEn   String
+  placeFr   String
+  placeEn   String
+  periodFr  String
+  periodEn  String
+  detailsFr String
+  detailsEn String
+  position  Int
+
+  @@map("timelineEntry")
+}
+
+// Réglages du site : CV, contact et référencement (une seule ligne).
+model SiteSettings {
+  id             String   @id
+  email          String
+  githubUsername String
+  cvFile         String
+  cvIntroFr      String
+  cvIntroEn      String
+  contactIntroFr String
+  contactIntroEn String
+  subjectsFr     String[]
+  subjectsEn     String[]
+  descriptionFr  String
+  descriptionEn  String
+  updatedAt      DateTime @updatedAt
+
+  @@map("siteSettings")
+}

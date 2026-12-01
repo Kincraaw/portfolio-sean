@@ -1,7 +1,7 @@
 // Contenu d'une carte de projet, partagé entre le site et l'aperçu de l'admin.
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { imageUrl } from "@/lib/project-fields";
+import { fileUrl } from "@/lib/files";
 
 export const projectCardClass =
   "group relative flex w-full flex-col rounded-3xl border border-line bg-surface p-8";
@@ -10,7 +10,7 @@ export function ProjectImage({ name, alt, className = "" }: { name: string; alt:
   return (
     <div className={`relative aspect-video overflow-hidden rounded-2xl border border-line ${className}`}>
       {/* Servie telle quelle : l'image n'est pas retraitée par Next.js */}
-      <Image src={imageUrl(name)} alt={alt} fill unoptimized className="object-cover" />
+      <Image src={fileUrl(name)} alt={alt} fill unoptimized className="object-cover" />
     </div>
   );
 }

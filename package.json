@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
@@ -15,6 +16,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@tailwindcss/postcss": "^4.3.4",
+    "@vercel/blob": "2.9.0",
     "better-auth": "1.7.29",
     "lucide-react": "^1.68.0",
     "next": "16.4.6",
@@ -33,5 +35,10 @@
     "tailwindcss": "^4.3.4",
     "tsx": "4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "4.6.7"
+    }
   }
 }

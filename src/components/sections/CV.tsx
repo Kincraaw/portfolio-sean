@@ -1,10 +1,14 @@
 import { Download, ExternalLink, FileText } from "lucide-react";
 import { site } from "@/data/site";
 import { getI18n } from "@/i18n/server";
+import { getHeading, getSettings } from "@/lib/content";
+import { fileUrl } from "@/lib/files";
 import SectionTitle from "@/components/ui/SectionTitle";
 
 export default async function CV() {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
+  const [settings, heading] = await Promise.all([getSettings(), getHeading("cv", locale)]);
+  const cvPath = settings.cvFile ? fileUrl(settings.cvFile) : site.cvPath;
 
   return (
     <section id="cv" className="w-full px-6 py-32">
@@ -13,12 +17,14 @@ export default async function CV() {
           <SectionTitle
             index={5}
             label={t.cv.label}
-            title={t.cv.title}
-            highlight={t.cv.highlight}
+            title={heading.title}
+            highlight={heading.highlight}
             className=""
           />
 
-          <p className="mt-4 text-muted">{t.cv.intro}</p>
+          {settings.cvIntro[locale] && (
+            <p className="mt-4 text-muted">{settings.cvIntro[locale]}</p>
+          )}
         </div>
 
         {/* Aperçu du CV */}
@@ -33,14 +39,14 @@ export default async function CV() {
           </div>
 
           <iframe
-            src={`${site.cvPath}#toolbar=0`}
+            src={`${cvPath}#toolbar=0`}
             className="h-[600px] w-full bg-white"
             title={t.cv.preview}
           />
 
           <div className="flex flex-wrap justify-center gap-4 p-6">
             <a
-              href={site.cvPath}
+              href={cvPath}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 rounded-xl border border-line-strong px-6 py-3 transition hover:border-accent hover:text-accent"
@@ -50,7 +56,7 @@ export default async function CV() {
             </a>
 
             <a
-              href={site.cvPath}
+              href={cvPath}
               download="CV-Sean.pdf"
               className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent transition hover:bg-accent-hover"
             >

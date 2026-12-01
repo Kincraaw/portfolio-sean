@@ -54,6 +54,7 @@ export async function updateHero(
 
   // Régénère la page d'accueil dans les deux langues.
   revalidatePath("/[lang]", "page");
+  revalidatePath("/opengraph-image");
 
   return { ok: true, message: "Modifications enregistrées." };
 }

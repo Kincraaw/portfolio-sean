@@ -1,8 +1,10 @@
 import { Briefcase, GraduationCap, type LucideIcon } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { education, experiences, type TimelineItem } from "@/data/experience";
-import { tr, type Locale } from "@/i18n/config";
+import { TimelineCard } from "@/components/ui/TimelineCard";
+import type { Locale } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getHeading, getTimeline } from "@/lib/content";
+import type { TimelineEntry } from "@/lib/settings-fields";
 
 function Timeline({
   icon: Icon,
@@ -12,9 +14,11 @@ function Timeline({
 }: {
   icon: LucideIcon;
   heading: string;
-  items: TimelineItem[];
+  items: TimelineEntry[];
   locale: Locale;
 }) {
+  if (items.length === 0) return null;
+
   return (
     <div>
       <h3 className="mb-8 flex items-center gap-3 text-xl font-semibold">
@@ -25,33 +29,13 @@ function Timeline({
       </h3>
 
       <ol className="relative ml-5 border-l border-line-strong">
-        {items.map((item) => (
-          <li
-            key={`${item.title.fr}-${item.period.fr}`}
-            className="reveal relative pb-10 pl-8 last:pb-0"
-          >
+        {items.map((item, index) => (
+          <li key={index} className="reveal relative pb-10 pl-8 last:pb-0">
             <span
               aria-hidden="true"
               className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 border-bg bg-accent ring-4 ring-accent/15"
             />
-            <p className="text-xs uppercase tracking-wider text-subtle">
-              {tr(item.period, locale)}
-            </p>
-            <h4 className="mt-2 text-lg font-semibold text-fg">{tr(item.title, locale)}</h4>
-            <p className="text-sm font-medium text-accent">{tr(item.place, locale)}</p>
-
-            {item.details && (
-              <ul className="mt-3 space-y-1.5 text-sm leading-6 text-muted">
-                {tr(item.details, locale).map((detail) => (
-                  <li key={detail} className="flex gap-2">
-                    <span aria-hidden="true" className="text-accent">
-                      ›
-                    </span>
-                    {detail}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <TimelineCard entry={item} locale={locale} />
           </li>
         ))}
       </ol>
@@ -61,6 +45,10 @@ function Timeline({
 
 export default async function Experience() {
   const { locale, t } = await getI18n();
+  const [{ jobs, education }, heading] = await Promise.all([
+    getTimeline(),
+    getHeading("experience", locale),
+  ]);
 
   return (
     <section id="parcours" className="px-6 py-32">
@@ -68,13 +56,13 @@ export default async function Experience() {
         <SectionTitle
           index={4}
           label={t.experience.label}
-          title={t.experience.title}
-          highlight={t.experience.highlight}
+          title={heading.title}
+          highlight={heading.highlight}
           className="reveal mb-14"
         />
 
         <div className="grid gap-16 lg:grid-cols-[3fr_2fr]">
-          <Timeline icon={Briefcase} heading={t.experience.jobs} items={experiences} locale={locale} />
+          <Timeline icon={Briefcase} heading={t.experience.jobs} items={jobs} locale={locale} />
           <Timeline icon={GraduationCap} heading={t.experience.education} items={education} locale={locale} />
         </div>
       </div>

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Send } from "lucide-react";
-import { site } from "@/data/site";
 import { useI18n } from "@/i18n/client";
 
 const field =
@@ -12,7 +11,7 @@ const field =
  * Formulaire sans serveur : à l'envoi, il ouvre la messagerie du visiteur
  * avec un email déjà rédigé et adressé à Sean.
  */
-export default function ContactForm() {
+export default function ContactForm({ email: to, subjects }: { email: string; subjects: string[] }) {
   const { t } = useI18n();
   const f = t.contact.form;
   const [sent, setSent] = useState(false);
@@ -31,7 +30,7 @@ export default function ContactForm() {
       .join("\n");
     const body = `${message}\n\n—\n${signature}`;
 
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(
       `[Portfolio] ${subject} — ${name}`,
     )}&body=${encodeURIComponent(body)}`;
     setSent(true);
@@ -78,8 +77,8 @@ export default function ContactForm() {
         </label>
         <label className="block">
           <span className="mb-2 block text-sm text-muted">{f.subject}</span>
-          <select name="subject" className={field} defaultValue={f.subjects[0]}>
-            {f.subjects.map((subject) => (
+          <select name="subject" className={field} defaultValue={subjects[0]}>
+            {subjects.map((subject) => (
               <option key={subject} value={subject} className="bg-card text-fg">
                 {subject}
               </option>

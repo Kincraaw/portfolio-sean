@@ -1,5 +1,6 @@
 import { site } from "@/data/site";
-import { getHeroText } from "@/lib/content";
+import { getHeroText, getSettings } from "@/lib/content";
+import { githubUrl } from "@/lib/settings-fields";
 import { getI18n } from "@/i18n/server";
 import {
   greetingClass,
@@ -13,7 +14,7 @@ import InterestsAtom from "@/components/ui/InterestsAtom";
 
 export default async function Hero() {
   const { locale, t } = await getI18n();
-  const hero = await getHeroText(locale);
+  const [hero, { githubUsername }] = await Promise.all([getHeroText(locale), getSettings()]);
 
   return (
     <section
@@ -56,10 +57,10 @@ export default async function Hero() {
             </a>
 
             <a
-              href={site.socials.github.url}
+              href={githubUrl(githubUsername)}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${t.hero.github} (${site.socials.github.username})`}
+              aria-label={`${t.hero.github} (${githubUsername})`}
               title="GitHub"
               className="flex h-14 w-14 items-center justify-center rounded-full border border-line-strong text-fg transition hover:-translate-y-1 hover:border-accent hover:text-accent"
             >

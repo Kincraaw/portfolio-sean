@@ -7,6 +7,10 @@ const pages = [
   { href: "/admin/a-propos", label: "À propos" },
   { href: "/admin/competences", label: "Compétences" },
   { href: "/admin/projets", label: "Projets" },
+  { href: "/admin/parcours", label: "Parcours" },
+  { href: "/admin/cv", label: "CV" },
+  { href: "/admin/contact", label: "Contact" },
+  { href: "/admin/referencement", label: "Référencement" },
 ];
 
 export default function AdminShell({

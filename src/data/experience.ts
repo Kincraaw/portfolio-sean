@@ -1,3 +1,5 @@
+// Parcours d’origine. Le site lit la base de données (gérée dans /admin) :
+// cette liste ne sert que si aucune base n’est configurée.
 import type { Localized } from "@/i18n/config";
 
 export type TimelineItem = {

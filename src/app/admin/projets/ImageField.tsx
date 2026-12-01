@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { ProjectImage } from "@/components/ui/ProjectCard";
-import { maxImageBytes } from "@/lib/project-fields";
+import { maxFileBytes } from "@/lib/files";
 import { smallButtonClass } from "../_components/styles";
 import { uploadImage } from "./actions";
 
@@ -25,7 +25,7 @@ export default function ImageField({
     if (!file) return;
 
     // Contrôle avant l'envoi ; le serveur revérifie.
-    if (file.size > maxImageBytes) {
+    if (file.size > maxFileBytes) {
       setMessage("Image trop lourde : 4 Mo maximum.");
       return;
     }
