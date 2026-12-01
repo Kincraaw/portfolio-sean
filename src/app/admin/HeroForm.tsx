@@ -5,14 +5,15 @@ import type { Locale } from "@/i18n/config";
 import { heroFields, type HeroFieldName, type HeroText } from "@/lib/hero-fields";
 import { translateHero, updateHero } from "./actions";
 import HeroPreview from "./HeroPreview";
+import SaveBar from "./_components/SaveBar";
+import { inputClass } from "./_components/styles";
+import TranslationBar from "./_components/TranslationBar";
+import { useTranslator } from "./_components/useTranslator";
 
 const languages: { locale: Locale; title: string }[] = [
   { locale: "fr", title: "Français" },
   { locale: "en", title: "Anglais" },
 ];
-
-const inputClass =
-  "mt-2 w-full rounded-xl border border-line-strong bg-transparent px-4 py-3 outline-none focus:border-accent";
 
 export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> }) {
   const [state, action, pending] = useActionState(updateHero, { ok: false, message: "" });
@@ -21,22 +22,14 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
   const [draft, setDraft] = useState(texts);
 
   // Traduction automatique du français vers l'anglais.
-  const [autoTranslate, setAutoTranslate] = useState(true);
-  const [translating, setTranslating] = useState(0);
-  const [translationError, setTranslationError] = useState("");
+  const translator = useTranslator();
   // Dernier texte français traité, pour ne pas retraduire un champ inchangé.
   const lastFrench = useRef<HeroText>(texts.fr);
 
-  async function translate(french: Partial<HeroText>) {
-    setTranslating((count) => count + 1);
-    setTranslationError("");
-
-    try {
+  function translate(french: Partial<HeroText>) {
+    translator.run(async () => {
       const result = await translateHero(french);
-      if (!result.ok) {
-        setTranslationError(result.message);
-        return;
-      }
+      if (!result.ok) return result.message;
 
       lastFrench.current = { ...lastFrench.current, ...french };
       setDraft((current) => {
@@ -47,11 +40,8 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
         }
         return { ...current, en };
       });
-    } catch {
-      setTranslationError("La traduction a échoué. Vos textes n’ont pas été modifiés.");
-    } finally {
-      setTranslating((count) => count - 1);
-    }
+      return null;
+    });
   }
 
   function translateAll() {
@@ -72,32 +62,11 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
 
   return (
     <form onSubmit={handleSubmit} method="post" className="mt-6">
-      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-line p-4 text-sm">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={autoTranslate}
-            onChange={(event) => setAutoTranslate(event.target.checked)}
-          />
-          Traduire automatiquement en anglais
-        </label>
-        <button
-          type="button"
-          onClick={translateAll}
-          disabled={translating > 0}
-          className="rounded-lg border border-line-strong px-4 py-2 transition hover:border-accent hover:text-accent disabled:opacity-60"
-        >
-          Tout retraduire
-        </button>
-        <span role="status" className={translationError ? "text-red-400" : "text-muted"}>
-          {translating > 0 ? "Traduction en cours…" : translationError}
-        </span>
-        <p className="w-full text-muted">
-          La traduction se lance quand vous quittez un champ français modifié. Elle remplace le
-          champ anglais, que vous pouvez corriger avant d’enregistrer. Les deux champs principaux
-          du titre restent manuels.
-        </p>
-      </div>
+      <TranslationBar
+        translator={translator}
+        onTranslateAll={translateAll}
+        note="Les deux champs principaux du titre restent manuels."
+      />
 
       <div className="grid gap-8 md:grid-cols-2">
         {languages.map(({ locale, title }) => (
@@ -121,7 +90,7 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
                 },
                 onBlur: () => {
                   const value = draft.fr[field.name];
-                  if (locale !== "fr" || !autoTranslate || !field.translate) return;
+                  if (locale !== "fr" || !translator.auto || !field.translate) return;
                   if (value !== lastFrench.current[field.name]) translate({ [field.name]: value });
                 },
               };
@@ -140,19 +109,7 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
         ))}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending || translating > 0}
-          className="rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-60"
-        >
-          {pending ? "Enregistrement…" : "Enregistrer"}
-        </button>
-
-        <p role="status" className={`text-sm ${state.ok ? "text-green-400" : "text-red-400"}`}>
-          {pending ? "" : state.message}
-        </p>
-      </div>
+      <SaveBar state={state} pending={pending} disabled={translator.busy} />
     </form>
   );
 }

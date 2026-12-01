@@ -95,3 +95,20 @@ model HeroContent {
 
   @@map("heroContent")
 }
+
+// Section « À propos » : une ligne par langue.
+// Les listes FR et EN sont dans le même ordre.
+model AboutContent {
+  locale    String   @id
+  title     String
+  highlight String
+  p1        String
+  p2        String
+  p3        String
+  region    String
+  qualities String[]
+  languages String[]
+  updatedAt DateTime @updatedAt
+
+  @@map("aboutContent")
+}

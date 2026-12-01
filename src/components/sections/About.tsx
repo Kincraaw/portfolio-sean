@@ -1,11 +1,11 @@
-import { Languages, MapPin } from "lucide-react";
+import { AboutBody } from "@/components/ui/AboutParts";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { site } from "@/data/site";
-import { tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getAboutText } from "@/lib/content";
 
 export default async function About() {
   const { locale, t } = await getI18n();
+  const about = await getAboutText(locale);
 
   return (
     <section id="about" className="px-6 py-32">
@@ -14,44 +14,13 @@ export default async function About() {
           <SectionTitle
             index={1}
             label={t.about.label}
-            title={t.about.title}
-            highlight={t.about.highlight}
+            title={about.title}
+            highlight={about.highlight}
             className=""
           />
 
           <div>
-            <p className="leading-8 text-muted">{t.about.p1}</p>
-
-            <p className="mt-5 leading-8 text-muted">{t.about.p2}</p>
-
-            <p className="mt-5 leading-8 text-muted">
-              {t.about.p3Before}
-              <strong className="font-semibold text-fg-soft">{t.about.p3Strong}</strong>
-              {t.about.p3After}
-            </p>
-
-            {/* Qualités */}
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {tr(site.qualities, locale).map((quality) => (
-                <li
-                  key={quality}
-                  className="rounded-full border border-accent/30 bg-accent/5 px-4 py-1.5 text-sm text-accent-soft"
-                >
-                  {quality}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted">
-              <span className="flex items-center gap-2">
-                <MapPin size={16} className="text-accent" aria-hidden="true" />
-                {t.about.region}
-              </span>
-              <span className="flex items-center gap-2">
-                <Languages size={16} className="text-accent" aria-hidden="true" />
-                {tr(site.languages, locale).join(" · ")}
-              </span>
-            </div>
+            <AboutBody {...about} />
           </div>
         </div>
       </div>
