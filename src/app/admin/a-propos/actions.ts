@@ -11,7 +11,6 @@ import {
 } from "@/lib/about-fields";
 import { saveAboutTexts } from "@/lib/content";
 import { requireAdmin } from "@/lib/session";
-import { MissingTranslationKey, translateFrenchToEnglish } from "@/lib/translate";
 import type { SaveState } from "../actions";
 
 export async function updateAbout(_previous: SaveState, formData: FormData): Promise<SaveState> {
@@ -64,31 +63,4 @@ export async function updateAbout(_previous: SaveState, formData: FormData): Pro
 
   revalidatePath("/[lang]", "page");
   return { ok: true, message: "Modifications enregistrées." };
-}
-
-export type TextsTranslation = { ok: true; texts: string[] } | { ok: false; message: string };
-
-/** Traduit une liste de textes ; les textes vides restent vides. */
-export async function translateAboutTexts(french: string[]): Promise<TextsTranslation> {
-  await requireAdmin();
-
-  const valid =
-    Array.isArray(french) &&
-    french.length <= aboutFields.length + aboutLists.length * maxListItems &&
-    french.every((text) => typeof text === "string" && text.length <= 700);
-  if (!valid) return { ok: false, message: "Texte trop long pour être traduit." };
-
-  const filled = french.map((text) => text.trim()).filter(Boolean);
-
-  try {
-    const translations = filled.length ? await translateFrenchToEnglish(filled) : [];
-    let next = 0;
-    return { ok: true, texts: french.map((text) => (text.trim() ? translations[next++] : "")) };
-  } catch (cause) {
-    if (cause instanceof MissingTranslationKey)
-      return { ok: false, message: "Traduction non configurée : ajoutez DEEPL_API_KEY dans .env." };
-
-    console.error("Traduction impossible", cause);
-    return { ok: false, message: "La traduction a échoué. Vos textes n’ont pas été modifiés." };
-  }
 }

@@ -14,9 +14,7 @@ import {
 } from "@/lib/about-fields";
 import SaveBar from "../_components/SaveBar";
 import { inputClass, smallButtonClass } from "../_components/styles";
-import TranslationBar from "../_components/TranslationBar";
-import { useTranslator } from "../_components/useTranslator";
-import { translateAboutTexts, updateAbout } from "./actions";
+import { updateAbout } from "./actions";
 
 const locales: { locale: Locale; title: string }[] = [
   { locale: "fr", title: "Français" },
@@ -30,31 +28,6 @@ type Draft = {
   text: Record<Locale, Record<AboutFieldName, string>>;
   lists: Record<AboutListName, Item[]>;
 };
-
-/** Texte français à traduire, repéré par un champ ou par un élément de liste. */
-type Target =
-  | { kind: "field"; name: AboutFieldName }
-  | { kind: "item"; list: AboutListName; id: string };
-
-const keyOf = (target: Target) => (target.kind === "field" ? target.name : target.id);
-
-function frenchOf(draft: Draft, target: Target) {
-  if (target.kind === "field") return draft.text.fr[target.name];
-  return draft.lists[target.list].find((item) => item.id === target.id)?.fr;
-}
-
-function withEnglish(draft: Draft, target: Target, value: string): Draft {
-  if (target.kind === "field")
-    return {
-      ...draft,
-      text: { ...draft.text, en: { ...draft.text.en, [target.name]: value } },
-    };
-
-  const items = draft.lists[target.list].map((item) =>
-    item.id === target.id ? { ...item, en: value } : item,
-  );
-  return { ...draft, lists: { ...draft.lists, [target.list]: items } };
-}
 
 function toDraft(texts: Record<Locale, AboutText>): Draft {
   const pair = (list: AboutListName) =>
@@ -73,55 +46,7 @@ function toDraft(texts: Record<Locale, AboutText>): Draft {
 export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> }) {
   const [state, action, pending] = useActionState(updateAbout, { ok: false, message: "" });
   const [draft, setDraft] = useState(() => toDraft(texts));
-  const translator = useTranslator();
   const nextId = useRef(0);
-
-  // Dernier français traité, pour ne pas retraduire un texte inchangé.
-  const [initialFrench] = useState(() => {
-    const initial = toDraft(texts);
-    return new Map<string, string>([
-      ...aboutFields.map(({ name }) => [name, initial.text.fr[name]] as const),
-      ...aboutLists.flatMap(({ name }) =>
-        initial.lists[name].map((item) => [item.id, item.fr] as const),
-      ),
-    ]);
-  });
-  const lastFrench = useRef(initialFrench);
-
-  function translate(targets: Target[]) {
-    const french = targets.map((target) => frenchOf(draft, target) ?? "");
-
-    translator.run(async () => {
-      const result = await translateAboutTexts(french);
-      if (!result.ok) return result.message;
-
-      targets.forEach((target, i) => lastFrench.current.set(keyOf(target), french[i]));
-      setDraft((current) =>
-        targets.reduce(
-          // On ignore une réponse dépassée (le français a changé entre-temps).
-          (next, target, i) =>
-            frenchOf(next, target) === french[i] ? withEnglish(next, target, result.texts[i]) : next,
-          current,
-        ),
-      );
-      return null;
-    });
-  }
-
-  function translateIfChanged(target: Target) {
-    const french = frenchOf(draft, target) ?? "";
-    if (translator.auto && french !== (lastFrench.current.get(keyOf(target)) ?? ""))
-      translate([target]);
-  }
-
-  function translateAll() {
-    translate([
-      ...aboutFields.map(({ name }): Target => ({ kind: "field", name })),
-      ...aboutLists.flatMap(({ name }) =>
-        draft.lists[name].map((item): Target => ({ kind: "item", list: name, id: item.id })),
-      ),
-    ]);
-  }
 
   function setField(locale: Locale, name: AboutFieldName, value: string) {
     setDraft((current) => ({
@@ -159,12 +84,6 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
 
   return (
     <form onSubmit={handleSubmit} method="post" className="mt-6">
-      <TranslationBar
-        translator={translator}
-        onTranslateAll={translateAll}
-        note="Relisez le titre anglais : ses deux parties sont traduites séparément."
-      />
-
       {/* Textes */}
       <div className="grid gap-8 md:grid-cols-2">
         {locales.map(({ locale, title }) => (
@@ -181,9 +100,6 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
                 className: inputClass,
                 onChange: (event: { target: { value: string } }) =>
                   setField(locale, field.name, event.target.value),
-                onBlur: () => {
-                  if (locale === "fr") translateIfChanged({ kind: "field", name: field.name });
-                },
               };
 
               return (
@@ -223,10 +139,6 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
                           other.id === item.id ? { ...other, [locale]: value } : other,
                         ),
                       );
-                    }}
-                    onBlur={() => {
-                      if (locale === "fr")
-                        translateIfChanged({ kind: "item", list: list.name, id: item.id });
                     }}
                   />
                 ))}
@@ -277,7 +189,7 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
         ))}
       </div>
 
-      <SaveBar state={state} pending={pending} disabled={translator.busy} />
+      <SaveBar state={state} pending={pending} />
     </form>
   );
 }
