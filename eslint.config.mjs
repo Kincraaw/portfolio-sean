@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Code généré par Prisma
     "src/generated/**",
+    // Rapport de couverture des tests
+    "coverage/**",
   ]),
 ]);
 

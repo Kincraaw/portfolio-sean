@@ -33,6 +33,27 @@ Construit avec **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS 4**,
 - Fichiers contrôlés d’après leur contenu (4 Mo maximum) et renommés au hasard
 - Liens limités à `http(s)`, aucun HTML saisi n’est interprété
 
+## Tests
+
+```bash
+npm test                 # tests
+npm run test:coverage    # tests + rapport dans coverage/index.html
+```
+
+Les tests demandent PostgreSQL. Ils utilisent leur propre base,
+`portfolio_sean_test`, **vidée à chaque lancement** (un autre nom peut être donné
+avec `TEST_DATABASE_URL`, mais il doit finir par `_test`).
+
+Ils couvrent la connexion, les accès interdits à chaque action de l’admin, les
+validations, l’envoi et la lecture des fichiers, et la redirection des langues. La
+connexion et la base sont réelles ; seules les fonctions propres à une requête
+Next.js sont simulées. Des seuils de couverture s’appliquent au code serveur.
+**L’interface n’est pas encore testée**, et ces tests ne remplacent pas un audit
+de sécurité.
+
+Sur GitHub : tests, couverture, build et audit à chaque push sur `main` et pull
+request (`.github/workflows/ci.yml`), analyse CodeQL et mises à jour Dependabot.
+
 ## Installation
 
 Il faut Node.js 20.19 ou plus récent et PostgreSQL.

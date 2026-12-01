@@ -1,0 +1,76 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Le jeton GitHub ne peut que lire le code.
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    name: Lint, tests, couverture et build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Base jetable, détruite à la fin : ce mot de passe n'est pas un secret.
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/portfolio_sean_test
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: couverture
+          path: coverage/
+          if-no-files-found: ignore
+
+      - name: Build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/portfolio_sean_build
+          BETTER_AUTH_URL: http://localhost:3000
+        run: |
+          # Secret temporaire, différent à chaque exécution.
+          export BETTER_AUTH_SECRET="$(openssl rand -base64 32)"
+          npx prisma migrate deploy
+          npm run build
+
+  dependances:
+    name: Audit des dépendances
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Bloque sur une faille critique
+        run: npm audit --audit-level=critical
+      - name: Signale les failles élevées (sans bloquer)
+        run: |
+          npm audit --audit-level=high ||
+            echo "::warning title=Audit npm::Failles de niveau élevé : voir le détail de cette étape."
