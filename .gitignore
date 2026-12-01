@@ -45,3 +45,6 @@ next-env.d.ts
 
 # client Prisma généré
 /src/generated/
+
+# images envoyées depuis l’admin
+/uploads/

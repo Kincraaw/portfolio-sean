@@ -1,15 +1,15 @@
-import { projects } from "@/data/projects";
-import { getSkills, getSkillsHeading } from "@/lib/content";
+import { getHeading, getProjects, getSkills } from "@/lib/content";
 import { requireAdmin } from "@/lib/session";
 import AdminShell from "../_components/AdminShell";
 import SkillsForm from "./SkillsForm";
 
 export default async function AdminSkillsPage() {
   const { user } = await requireAdmin();
-  const [skills, fr, en] = await Promise.all([
+  const [skills, projects, fr, en] = await Promise.all([
     getSkills(),
-    getSkillsHeading("fr"),
-    getSkillsHeading("en"),
+    getProjects(),
+    getHeading("skills", "fr"),
+    getHeading("skills", "en"),
   ]);
 
   const usage = Object.fromEntries(

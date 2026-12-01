@@ -6,10 +6,10 @@ import { ArrowUpRight, FolderOpen } from "lucide-react";
 import SubPage from "@/components/layout/SubPage";
 import SkillBadges from "@/components/ui/SkillBadges";
 import ProjectLinks from "@/components/ui/ProjectLinks";
-import { getProjectsBySkill } from "@/data/projects";
 import { alternatesFor, localePath, tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { getSkills } from "@/lib/content";
+import { getProjects, getSkills } from "@/lib/content";
+import { paragraphs, projectsBySkill } from "@/lib/project-fields";
 import { skillCategories } from "@/lib/skill-fields";
 
 // Les pages sont générées au build. Une compétence ajoutée ensuite dans l'admin
@@ -43,7 +43,7 @@ export default async function SkillPage(props: PageProps<"/[lang]/competences/[s
   if (!skill) notFound();
 
   const { locale, t } = await getI18n();
-  const projects = getProjectsBySkill(skill.slug);
+  const projects = projectsBySkill(await getProjects(), skill.slug);
 
   return (
     <SubPage back={{ href: localePath(locale, "/#skills"), label: t.skillPage.back }}>
@@ -85,8 +85,8 @@ export default async function SkillPage(props: PageProps<"/[lang]/competences/[s
               <p className="mt-4 text-lg text-fg-soft">{tr(project.summary, locale)}</p>
 
               <div className="mt-6 space-y-4 leading-8 text-muted">
-                {tr(project.description, locale).map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                {paragraphs(tr(project.description, locale)).map((paragraph, i) => (
+                  <p key={i}>{paragraph}</p>
                 ))}
               </div>
 

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark">
+    <html lang="fr" data-theme="dark" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

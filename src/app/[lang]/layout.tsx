@@ -43,7 +43,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale } = await getI18n();
 
   return (
-    <html lang={locale} data-theme="dark" suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

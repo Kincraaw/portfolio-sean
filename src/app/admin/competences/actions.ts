@@ -1,9 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { projects } from "@/data/projects";
-import { locales } from "@/i18n/config";
-import { getSkills, saveSkillsSection } from "@/lib/content";
+import { getProjects, getSkills, saveSkillsSection } from "@/lib/content";
 import { requireAdmin } from "@/lib/session";
 import {
   isCategory,
@@ -12,6 +10,7 @@ import {
   type Skill,
   type SkillsPayload,
 } from "@/lib/skill-fields";
+import { clean, cleanHeadings } from "@/lib/validation";
 
 export type SkillsResult =
   | { ok: true; message: string; slugs: string[] }
@@ -19,30 +18,17 @@ export type SkillsResult =
 
 const fail = (message: string): SkillsResult => ({ ok: false, message });
 
-/** Texte nettoyé, ou null si la valeur n'est pas un texte acceptable. */
-function clean(value: unknown, max: number, required = true) {
-  if (typeof value !== "string") return null;
-  const text = value.trim();
-  return (required && !text) || text.length > max ? null : text;
-}
-
 // Le contenu reçu vient du navigateur : tout est vérifié ici.
 export async function saveSkills(payload: SkillsPayload): Promise<SkillsResult> {
   await requireAdmin();
 
-  const headings = {} as SkillsPayload["headings"];
-  for (const locale of locales) {
-    const title = clean(payload?.headings?.[locale]?.title, skillLimits.title);
-    const highlight = clean(payload?.headings?.[locale]?.highlight, skillLimits.title, false);
-    if (title === null || highlight === null)
-      return fail(`Titre ${locale.toUpperCase()} : obligatoire, ${skillLimits.title} caractères maximum.`);
-    headings[locale] = { title, highlight };
-  }
+  const { headings, error } = cleanHeadings(payload?.headings);
+  if (!headings) return fail(error);
 
   if (!Array.isArray(payload.skills) || payload.skills.length > skillLimits.count)
     return fail(`${skillLimits.count} compétences maximum.`);
 
-  const existing = await getSkills();
+  const [existing, projects] = await Promise.all([getSkills(), getProjects()]);
   const known = new Set(existing.map((skill) => skill.slug));
   const kept = new Set<string>();
   const names = new Set<string>();

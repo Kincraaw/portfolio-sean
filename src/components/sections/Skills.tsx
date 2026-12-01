@@ -1,15 +1,19 @@
 import Link from "next/link";
 import SectionTitle from "@/components/ui/SectionTitle";
 import SkillCardContent, { skillCardClass } from "@/components/ui/SkillCard";
-import { getProjectsBySkill } from "@/data/projects";
 import { localePath, tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { getSkills, getSkillsHeading } from "@/lib/content";
+import { getHeading, getProjects, getSkills } from "@/lib/content";
+import { projectsBySkill } from "@/lib/project-fields";
 import { skillCategories } from "@/lib/skill-fields";
 
 export default async function Skills() {
   const { locale, t } = await getI18n();
-  const [skills, heading] = await Promise.all([getSkills(), getSkillsHeading(locale)]);
+  const [skills, projects, heading] = await Promise.all([
+    getSkills(),
+    getProjects(),
+    getHeading("skills", locale),
+  ]);
 
   return (
     <section id="skills" className="px-6 py-32">
@@ -25,7 +29,7 @@ export default async function Skills() {
         {/* reveal sur la grille (pas sur les cartes) pour garder leur effet de survol */}
         <div className="reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {skills.map((skill, index) => {
-            const count = getProjectsBySkill(skill.slug).length;
+            const count = projectsBySkill(projects, skill.slug).length;
 
             return (
               <Link

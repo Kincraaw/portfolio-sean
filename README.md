@@ -35,21 +35,20 @@ src/
 └── data/                # Contenu du site (à modifier ici)
     ├── site.ts          # Nom, email, réseaux, chemin du CV
     ├── skills.ts        # Compétences d’origine (désormais gérées dans /admin)
-    ├── projects.ts      # Projets
+    ├── projects.ts      # Projets d’origine (désormais gérés dans /admin)
     └── interests.ts     # Centres d'intérêt
 ```
 
 ### Ajouter un projet
 
-Ajoute un bloc dans `src/data/projects.ts` (textes en `fr` et `en`) et liste ses
-compétences dans `skills` (ex. `["react", "typescript"]`) : il apparaît
-automatiquement dans la section Projets et sur la page de chaque compétence.
+Depuis `/admin/projets`. Les images envoyées sont enregistrées dans `uploads/`
+(non versionné) tant que le site n’est pas en ligne.
 
 ### Modifier un texte
 
 - Textes de l'interface (titres, boutons…) : `src/i18n/dictionaries.ts`
-- Haut de page, « À propos » et compétences : depuis l’administration (`/admin`)
-- Projets et parcours : `src/data/`
+- Haut de page, « À propos », compétences et projets : depuis l’administration (`/admin`)
+- Parcours : `src/data/`
 
 ### Changer les couleurs
 

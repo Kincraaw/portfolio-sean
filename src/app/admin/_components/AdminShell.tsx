@@ -6,6 +6,7 @@ const pages = [
   { href: "/admin", label: "Haut de page" },
   { href: "/admin/a-propos", label: "À propos" },
   { href: "/admin/competences", label: "Compétences" },
+  { href: "/admin/projets", label: "Projets" },
 ];
 
 export default function AdminShell({

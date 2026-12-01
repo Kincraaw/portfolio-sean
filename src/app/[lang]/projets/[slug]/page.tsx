@@ -6,22 +6,23 @@ import { ArrowRight } from "lucide-react";
 import SubPage from "@/components/layout/SubPage";
 import SkillBadges from "@/components/ui/SkillBadges";
 import ProjectLinks from "@/components/ui/ProjectLinks";
-import { getProject, projects } from "@/data/projects";
+import { ProjectImage } from "@/components/ui/ProjectCard";
 import { alternatesFor, localePath, tr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getProjects } from "@/lib/content";
+import { paragraphs } from "@/lib/project-fields";
 
-// Une page par projet (et par langue) générée au build ; le reste → 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+// Les pages sont générées au build. Un projet ajouté ensuite dans l'admin
+// a sa page créée à la première visite ; une adresse inconnue → 404.
+export async function generateStaticParams() {
+  return (await getProjects()).map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/projets/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const project = getProject(slug);
+  const project = (await getProjects()).find((item) => item.slug === slug);
   if (!project) return {};
   const { locale } = await getI18n();
 
@@ -34,7 +35,8 @@ export async function generateMetadata(
 
 export default async function ProjectPage(props: PageProps<"/[lang]/projets/[slug]">) {
   const { slug } = await props.params;
-  const project = getProject(slug);
+  const projects = await getProjects();
+  const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
 
   const { locale, t } = await getI18n();
@@ -56,10 +58,14 @@ export default async function ProjectPage(props: PageProps<"/[lang]/projets/[slu
         {tr(project.summary, locale)}
       </p>
 
+      {project.image && (
+        <ProjectImage name={project.image} alt={tr(project.title, locale)} className="mt-12" />
+      )}
+
       <div className="mt-16 grid gap-12 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-5 text-lg leading-8 text-muted">
-          {tr(project.description, locale).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {paragraphs(tr(project.description, locale)).map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
           ))}
         </div>
 

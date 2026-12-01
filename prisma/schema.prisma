@@ -137,3 +137,25 @@ model SectionHeading {
   @@id([section, locale])
   @@map("sectionHeading")
 }
+
+// Projets. Les descriptions séparent les paragraphes par une ligne vide.
+model Project {
+  slug          String   @id
+  titleFr       String
+  titleEn       String
+  contextFr     String
+  contextEn     String
+  period        String
+  summaryFr     String
+  summaryEn     String
+  descriptionFr String
+  descriptionEn String
+  skills        String[]
+  github        String
+  demo          String
+  image         String
+  position      Int
+  updatedAt     DateTime @updatedAt
+
+  @@map("project")
+}

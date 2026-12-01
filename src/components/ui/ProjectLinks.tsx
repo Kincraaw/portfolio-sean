@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import GithubIcon from "@/components/ui/GithubIcon";
-import type { Project } from "@/data/projects";
 import { getI18n } from "@/i18n/server";
+import type { Project } from "@/lib/project-fields";
 
 /** Boutons « Voir le code » / « Voir le site » d'un projet (si renseignés). */
 export default async function ProjectLinks({ project }: { project: Project }) {

@@ -8,9 +8,9 @@ import {
   isCategory,
   skillCategories,
   skillLimits,
-  type Heading,
   type SkillsPayload,
 } from "@/lib/skill-fields";
+import HeadingEditor from "../_components/HeadingEditor";
 import SaveBar from "../_components/SaveBar";
 import { inputClass, smallButtonClass } from "../_components/styles";
 import { saveSkills } from "./actions";
@@ -84,40 +84,7 @@ export default function SkillsForm({
     <form onSubmit={handleSubmit} method="post" className="mt-6">
       {/* Saisie bloquée pendant l'enregistrement */}
       <fieldset disabled={pending} className="min-w-0">
-        <h3 className="text-lg font-semibold">Titre de la section</h3>
-        <div className="mt-3 grid gap-8 md:grid-cols-2">
-          {languages.map(({ locale, title }) => (
-            <div key={locale} className="space-y-4">
-              {(
-                [
-                  ["title", "première partie"],
-                  ["highlight", "partie en couleur"],
-                ] satisfies [keyof Heading, string][]
-              ).map(([key, label]) => (
-                <label key={key} className="block text-sm">
-                  {title} — {label}
-                  <input
-                    value={headings[locale][key]}
-                    maxLength={skillLimits.title}
-                    lang={locale}
-                    className={inputClass}
-                    onChange={(event) => {
-                      const { value } = event.target;
-                      setHeadings((current) => ({
-                        ...current,
-                        [locale]: { ...current[locale], [key]: value },
-                      }));
-                    }}
-                  />
-                </label>
-              ))}
-              <p className="rounded-xl border border-dashed border-line-strong bg-bg p-4 text-3xl font-bold break-words">
-                {headings[locale].title}
-                <span className="text-accent"> {headings[locale].highlight}</span>
-              </p>
-            </div>
-          ))}
-        </div>
+        <HeadingEditor headings={headings} onChange={setHeadings} />
 
         <h3 className="mt-10 text-lg font-semibold">Compétences ({items.length})</h3>
         <p className="mt-1 text-sm text-muted">

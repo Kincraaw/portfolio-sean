@@ -34,7 +34,7 @@ export type SkillsPayload = {
 };
 
 /** « Vue.js » → « vue-js », « C# » → « c-sharp ». */
-export function slugify(name: string) {
+export function slugify(name: string, fallback = "competence") {
   return (
     name
       .toLowerCase()
@@ -43,6 +43,6 @@ export function slugify(name: string) {
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "competence"
+      .replace(/^-+|-+$/g, "") || fallback
   );
 }
