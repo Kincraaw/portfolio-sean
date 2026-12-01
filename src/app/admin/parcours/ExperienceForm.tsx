@@ -12,6 +12,7 @@ import {
 import HeadingEditor from "../_components/HeadingEditor";
 import LocalizedField from "../_components/LocalizedField";
 import SaveBar from "../_components/SaveBar";
+import SortableList from "../_components/SortableList";
 import { smallButtonClass } from "../_components/styles";
 import { useSave } from "../_components/useSave";
 import { saveExperience } from "./actions";
@@ -29,7 +30,7 @@ export default function ExperienceForm({ initial }: { initial: ExperiencePayload
     education: withIds(initial.education, "education"),
   }));
   const [openId, setOpenId] = useState<string | null>(null);
-  const { state, pending, save } = useSave();
+  const { state, pending, dirty, save } = useSave({ headings, lists });
   const nextId = useRef(0);
 
   function setList(list: List, change: (items: Item[]) => Item[]) {
@@ -68,13 +69,18 @@ export default function ExperienceForm({ initial }: { initial: ExperiencePayload
               {label} ({lists[list].length})
             </h3>
 
-            <ul className="mt-3 space-y-3">
-              {lists[list].map((item, index) => {
+            <SortableList
+              items={lists[list]}
+              onReorder={(items) => setList(list, () => items)}
+              labelOf={(item) => item.title.fr || "Nouvel élément"}
+              disabled={pending}
+            >
+              {(item, index) => {
                 const open = openId === item.id;
                 const name = item.title.fr || "Nouvel élément";
 
                 return (
-                  <li key={item.id} className="rounded-xl border border-line p-3">
+                  <>
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)} className="min-w-0 flex-1 text-left">
                         <span className="font-medium">
@@ -130,10 +136,10 @@ export default function ExperienceForm({ initial }: { initial: ExperiencePayload
                         </div>
                       </div>
                     )}
-                  </li>
+                  </>
                 );
-              })}
-            </ul>
+              }}
+            </SortableList>
 
             <button
               type="button"
@@ -153,7 +159,7 @@ export default function ExperienceForm({ initial }: { initial: ExperiencePayload
         ))}
       </fieldset>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

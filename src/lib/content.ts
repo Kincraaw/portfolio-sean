@@ -1,6 +1,7 @@
 // Lecture et écriture du contenu du site (côté serveur uniquement).
 import "server-only";
 import { cache } from "react";
+import { defaultInterests } from "@/data/interests";
 import { education, experiences, type TimelineItem } from "@/data/experience";
 import { site } from "@/data/site";
 import { defaultProjects } from "@/data/projects";
@@ -9,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import type { AboutText } from "./about-fields";
 import { db } from "./db";
+import { isIcon, type Interest } from "./interest-fields";
 import type { ExperiencePayload, SiteSettings, TimelineEntry } from "./settings-fields";
 import { heroFields, type HeroText } from "./hero-fields";
 import type { Project, ProjectsPayload } from "./project-fields";
@@ -288,4 +290,28 @@ export async function settingsWrite(change: Partial<SiteSettings>) {
   return {
     query: db.siteSettings.upsert({ where: { id: "site" }, create: { id: "site", ...data }, update: data }),
   };
+}
+
+export const getInterests = cache(async (): Promise<Interest[]> => {
+  if (!process.env.DATABASE_URL) return defaultInterests;
+
+  const rows = await db.interest.findMany({ orderBy: { position: "asc" } });
+  return rows.map((row) => ({
+    label: { fr: row.labelFr, en: row.labelEn },
+    icon: isIcon(row.icon) ? row.icon : "globe",
+  }));
+});
+
+export async function saveInterests(list: Interest[]) {
+  await db.$transaction([
+    db.interest.deleteMany(),
+    db.interest.createMany({
+      data: list.map(({ label, icon }, position) => ({
+        labelFr: label.fr,
+        labelEn: label.en,
+        icon,
+        position,
+      })),
+    }),
+  ]);
 }

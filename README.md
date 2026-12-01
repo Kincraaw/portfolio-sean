@@ -18,8 +18,10 @@ Construit avec **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS 4**,
 
 **Administration (`/admin`)**
 
-- Haut de page, À propos, compétences, projets, parcours, CV, contact et référencement
-- Ajout, suppression et classement des listes, aperçus pendant la saisie
+- Haut de page, centres d’intérêt, À propos, compétences, projets, parcours, CV, contact
+  et référencement
+- Ajout, suppression et classement des listes (glisser-déposer ou boutons), aperçus
+- Alerte avant de perdre une saisie, bouton Enregistrer toujours visible
 - Envoi d’images (projets) et du CV en PDF
 - Les pages publiques sont régénérées après chaque enregistrement
 
@@ -63,13 +65,13 @@ src/
 ├── app/api/             # Connexion et lecture des fichiers envoyés
 ├── components/          # Sections du site, éléments partagés avec les aperçus
 ├── lib/                 # Base de données, connexion, stockage, validations
-├── data/                # Contenu de départ et réglages fixes (nom, centres d’intérêt…)
+├── data/                # Contenu de départ et réglages fixes (nom…)
 ├── i18n/                # Langues et textes fixes de l’interface
 └── proxy.ts             # Redirige « / » vers /fr ou /en
 ```
 
 Restent dans le code : le menu et les boutons (`src/i18n/dictionaries.ts`), le
-nom et les centres d’intérêt (`src/data/`) et les couleurs (`src/app/globals.css`).
+nom (`src/data/site.ts`) et les couleurs (`src/app/globals.css`).
 
 ## Mise en ligne sur Vercel
 

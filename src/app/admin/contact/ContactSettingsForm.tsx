@@ -16,7 +16,7 @@ export default function ContactSettingsForm({ initial }: { initial: ContactPaylo
     fr: initial.subjects.fr.join("\n"),
     en: initial.subjects.en.join("\n"),
   });
-  const { state, pending, save } = useSave();
+  const { state, pending, dirty, save } = useSave({ draft, subjects });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,7 +77,7 @@ export default function ContactSettingsForm({ initial }: { initial: ContactPaylo
         </div>
       </fieldset>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

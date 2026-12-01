@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import SkillCardContent, { skillCardClass } from "@/components/ui/SkillCard";
 import type { Locale } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
@@ -12,6 +12,8 @@ import {
 } from "@/lib/skill-fields";
 import HeadingEditor from "../_components/HeadingEditor";
 import SaveBar from "../_components/SaveBar";
+import SortableList from "../_components/SortableList";
+import { useSave } from "../_components/useSave";
 import { inputClass, smallButtonClass } from "../_components/styles";
 import { saveSkills } from "./actions";
 
@@ -35,8 +37,7 @@ export default function SkillsForm({
     initial.skills.map((skill) => ({ ...skill, id: skill.slug as string })),
   );
   const [openId, setOpenId] = useState<string | null>(null);
-  const [state, setState] = useState({ ok: false, message: "" });
-  const [pending, startTransition] = useTransition();
+  const { state, pending, dirty, save } = useSave({ headings, items });
   const nextId = useRef(0);
 
   function update(id: string, change: Partial<Item>) {
@@ -67,16 +68,11 @@ export default function SkillsForm({
       skills: items.map(({ slug, name, category, description }) => ({ slug, name, category, description })),
     };
 
-    startTransition(async () => {
-      try {
-        const result = await saveSkills(payload);
-        setState(result);
-        // Les nouvelles compétences reçoivent leur adresse : on la mémorise.
-        if (result.ok)
-          setItems((list) => list.map((item, i) => ({ ...item, slug: result.slugs[i] })));
-      } catch {
-        setState({ ok: false, message: "L’enregistrement a échoué. Réessayez." });
-      }
+    save(async () => {
+      const result = await saveSkills(payload);
+      // Les nouvelles compétences reçoivent leur adresse : on la mémorise.
+      if (result.ok) setItems((list) => list.map((item, i) => ({ ...item, slug: result.slugs[i] })));
+      return result;
     });
   }
 
@@ -92,14 +88,19 @@ export default function SkillsForm({
           Enregistrer.
         </p>
 
-        <ul className="mt-4 space-y-3">
-          {items.map((item, index) => {
+        <SortableList
+          items={items}
+          onReorder={setItems}
+          labelOf={(item) => item.name || "Nouvelle compétence"}
+          disabled={pending}
+        >
+          {(item, index) => {
             const used = (item.slug && usage[item.slug]) || [];
             const open = openId === item.id;
             const label = item.name || "Nouvelle compétence";
 
             return (
-              <li key={item.id} className="rounded-xl border border-line p-3">
+              <>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -212,17 +213,17 @@ export default function SkillsForm({
                     </div>
                   </div>
                 )}
-              </li>
+              </>
             );
-          })}
-        </ul>
+          }}
+        </SortableList>
 
         <button type="button" disabled={items.length >= skillLimits.count} onClick={add} className={`${smallButtonClass} mt-4`}>
           + Ajouter une compétence
         </button>
       </fieldset>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

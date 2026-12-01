@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { interests } from "@/data/interests";
-import { tr } from "@/i18n/config";
+import { interestIcons } from "@/components/ui/interest-icons";
 import { useI18n } from "@/i18n/client";
+import type { IconKey } from "@/lib/interest-fields";
 
 // Chaque orbite est une ellipse (rayons en % de la taille du bloc),
 // inclinée d'un angle différent, comme le symbole d'un atome.
@@ -15,8 +15,15 @@ const ORBITS = [
   { tilt: -60, period: 17, phase: 4.4 },
 ];
 
-function positionOn(orbitIndex: number, t: number) {
-  const { tilt } = ORBITS[orbitIndex];
+/** Orbite et position de départ d'un électron : au-delà de trois, on partage
+    les orbites, le second à l'opposé du premier. */
+function electronPath(index: number) {
+  const { tilt, period, phase } = ORBITS[index % ORBITS.length];
+  return { tilt, period, phase: phase + Math.floor(index / ORBITS.length) * Math.PI };
+}
+
+function positionOn(index: number, t: number) {
+  const { tilt } = electronPath(index);
   const rad = (tilt * Math.PI) / 180;
   const ex = RX * Math.cos(t);
   const ey = RY * Math.sin(t);
@@ -27,8 +34,8 @@ function positionOn(orbitIndex: number, t: number) {
   return { x, y, depth };
 }
 
-function applyPosition(el: HTMLElement, orbitIndex: number, t: number) {
-  const { x, y, depth } = positionOn(orbitIndex, t);
+function applyPosition(el: HTMLElement, index: number, t: number) {
+  const { x, y, depth } = positionOn(index, t);
   el.style.left = `${x.toFixed(2)}%`;
   el.style.top = `${y.toFixed(2)}%`;
   el.style.transform = `translate(-50%, -50%) scale(${(0.8 + depth * 0.25).toFixed(3)})`;
@@ -36,15 +43,20 @@ function applyPosition(el: HTMLElement, orbitIndex: number, t: number) {
   el.style.zIndex = depth > 0.5 ? "30" : "10";
 }
 
-export default function InterestsAtom() {
-  const { locale, t } = useI18n();
+export default function InterestsAtom({
+  interests,
+}: {
+  /** Libellés déjà dans la langue de la page */
+  interests: { label: string; icon: IconKey }[];
+}) {
+  const { t } = useI18n();
   const electrons = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const place = (seconds: number) =>
       electrons.current.forEach((el, i) => {
         if (!el) return;
-        const { period, phase } = ORBITS[i];
+        const { period, phase } = electronPath(i);
         applyPosition(el, i, phase + (seconds / period) * Math.PI * 2);
       });
 
@@ -62,13 +74,13 @@ export default function InterestsAtom() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [interests]);
 
   return (
     <div className="relative mx-auto w-full max-w-md">
       <div
         role="img"
-        aria-label={`${t.hero.interests} : ${interests.map((i) => tr(i.label, locale)).join(", ")}`}
+        aria-label={`${t.hero.interests} : ${interests.map((i) => i.label).join(", ")}`}
         className="relative aspect-square w-full"
       >
         {/* Orbites */}
@@ -103,15 +115,16 @@ export default function InterestsAtom() {
         </div>
 
         {/* Électrons = centres d'intérêt */}
-        {interests.map(({ label, icon: Icon }, i) => {
-          const initial = positionOn(i, ORBITS[i].phase);
+        {interests.map(({ label, icon }, i) => {
+          const Icon = interestIcons[icon];
+          const initial = positionOn(i, electronPath(i).phase);
           return (
             <div
-              key={label.fr}
+              key={i}
               ref={(el) => {
                 electrons.current[i] = el;
               }}
-              title={tr(label, locale)}
+              title={label}
               className="absolute will-change-transform"
               style={{
                 left: `${initial.x.toFixed(2)}%`,
@@ -129,15 +142,18 @@ export default function InterestsAtom() {
 
       {/* Légende */}
       <ul className="mt-6 flex flex-wrap justify-center gap-3">
-        {interests.map(({ label, icon: Icon }) => (
-          <li
-            key={label.fr}
-            className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-muted"
-          >
-            <Icon size={16} className="text-accent" aria-hidden="true" />
-            {tr(label, locale)}
-          </li>
-        ))}
+        {interests.map(({ label, icon }, i) => {
+          const Icon = interestIcons[icon];
+          return (
+            <li
+              key={i}
+              className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-muted"
+            >
+              <Icon size={16} className="text-accent" aria-hidden="true" />
+              {label}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

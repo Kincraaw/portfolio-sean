@@ -196,3 +196,14 @@ model SiteSettings {
 
   @@map("siteSettings")
 }
+
+// Centres d'intérêt de l'atome animé.
+model Interest {
+  id       String @id @default(cuid())
+  labelFr  String
+  labelEn  String
+  icon     String
+  position Int
+
+  @@map("interest")
+}

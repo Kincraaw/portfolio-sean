@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AboutBody } from "@/components/ui/AboutParts";
 import type { Locale } from "@/i18n/config";
 import {
@@ -13,6 +13,8 @@ import {
   type AboutText,
 } from "@/lib/about-fields";
 import SaveBar from "../_components/SaveBar";
+import SortableList from "../_components/SortableList";
+import { useSave } from "../_components/useSave";
 import { inputClass, smallButtonClass } from "../_components/styles";
 import { updateAbout } from "./actions";
 
@@ -44,8 +46,8 @@ function toDraft(texts: Record<Locale, AboutText>): Draft {
 }
 
 export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> }) {
-  const [state, action, pending] = useActionState(updateAbout, { ok: false, message: "" });
   const [draft, setDraft] = useState(() => toDraft(texts));
+  const { state, pending, dirty, save } = useSave(draft);
   const nextId = useRef(0);
 
   function setField(locale: Locale, name: AboutFieldName, value: string) {
@@ -73,7 +75,7 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    startTransition(() => action(data));
+    save(() => updateAbout({ ok: false, message: "" }, data));
   }
 
   const preview = (locale: Locale) => ({
@@ -118,9 +120,14 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
         <fieldset key={list.name} className="mt-8">
           <legend className="text-lg font-semibold">{list.label}</legend>
 
-          <ul className="mt-2 space-y-3">
-            {draft.lists[list.name].map((item, index) => (
-              <li key={item.id} className="flex flex-wrap items-end gap-2">
+          <SortableList
+            items={draft.lists[list.name]}
+            onReorder={(items) => setList(list.name, () => items)}
+            labelOf={(item) => item.fr || list.itemLabel}
+            itemClassName=""
+          >
+            {(item, index) => (
+              <div className="flex flex-wrap items-end gap-2">
                 {locales.map(({ locale, title }) => (
                   <input
                     key={locale}
@@ -155,9 +162,9 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
                 >
                   Supprimer
                 </button>
-              </li>
-            ))}
-          </ul>
+              </div>
+            )}
+          </SortableList>
 
           <button
             type="button"
@@ -189,7 +196,7 @@ export default function AboutForm({ texts }: { texts: Record<Locale, AboutText> 
         ))}
       </div>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

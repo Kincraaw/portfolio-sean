@@ -10,7 +10,7 @@ import { saveDescription } from "./actions";
 
 export default function DescriptionForm({ initial }: { initial: Localized }) {
   const [description, setDescription] = useState(initial);
-  const { state, pending, save } = useSave();
+  const { state, pending, dirty, save } = useSave(description);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +36,7 @@ export default function DescriptionForm({ initial }: { initial: Localized }) {
       <p className="mt-2 text-xs text-subtle">
         Longueur : {description.fr.length} (FR) · {description.en.length} (EN)
       </p>
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

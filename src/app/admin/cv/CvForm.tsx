@@ -21,7 +21,7 @@ export default function CvForm({
   const [draft, setDraft] = useState(initial);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const { state, pending, save } = useSave();
+  const { state, pending, dirty, save } = useSave(draft);
   const preview = draft.file ? fileUrl(draft.file) : originalPath;
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
@@ -100,7 +100,7 @@ export default function CvForm({
         </div>
       </fieldset>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

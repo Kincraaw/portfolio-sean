@@ -1,5 +1,5 @@
 import { site } from "@/data/site";
-import { getHeroText, getSettings } from "@/lib/content";
+import { getHeroText, getInterests, getSettings } from "@/lib/content";
 import { githubUrl } from "@/lib/settings-fields";
 import { getI18n } from "@/i18n/server";
 import {
@@ -14,7 +14,11 @@ import InterestsAtom from "@/components/ui/InterestsAtom";
 
 export default async function Hero() {
   const { locale, t } = await getI18n();
-  const [hero, { githubUsername }] = await Promise.all([getHeroText(locale), getSettings()]);
+  const [hero, { githubUsername }, interests] = await Promise.all([
+    getHeroText(locale),
+    getSettings(),
+    getInterests(),
+  ]);
 
   return (
     <section
@@ -69,7 +73,9 @@ export default async function Hero() {
           </div>
         </div>
 
-        <InterestsAtom />
+        <InterestsAtom
+          interests={interests.map(({ label, icon }) => ({ label: label[locale], icon }))}
+        />
       </div>
     </section>
   );

@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { logout } from "../actions";
+import AdminNav from "./AdminNav";
+import LogoutButton from "./LogoutButton";
 
 // Menu de l'admin : une page par section du site.
 const pages = [
   { href: "/admin", label: "Haut de page" },
+  { href: "/admin/interets", label: "Centres d’intérêt" },
   { href: "/admin/a-propos", label: "À propos" },
   { href: "/admin/competences", label: "Compétences" },
   { href: "/admin/projets", label: "Projets" },
@@ -35,27 +37,11 @@ export default function AdminShell({
           <p className="mt-2 text-sm text-muted">Connecté : {email}</p>
         </div>
         <form action={logout}>
-          <button
-            type="submit"
-            className="rounded-xl border border-line-strong px-5 py-2 transition hover:border-accent hover:text-accent"
-          >
-            Se déconnecter
-          </button>
+          <LogoutButton />
         </form>
       </header>
 
-      <nav aria-label="Sections du site" className="mt-8 flex flex-wrap gap-2">
-        {pages.map((page) => (
-          <Link
-            key={page.href}
-            href={page.href}
-            aria-current={page.href === current ? "page" : undefined}
-            className="rounded-full border border-line-strong px-4 py-2 text-sm transition hover:border-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-on-accent"
-          >
-            {page.label}
-          </Link>
-        ))}
-      </nav>
+      <AdminNav pages={pages} current={current} />
 
       <section className="mt-6 rounded-2xl border border-line bg-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">

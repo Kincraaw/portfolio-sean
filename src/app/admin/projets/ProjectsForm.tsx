@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import ProjectCardContent, { projectCardClass } from "@/components/ui/ProjectCard";
 import type { Locale } from "@/i18n/config";
 import {
@@ -11,6 +11,8 @@ import {
 } from "@/lib/project-fields";
 import HeadingEditor from "../_components/HeadingEditor";
 import SaveBar from "../_components/SaveBar";
+import SortableList from "../_components/SortableList";
+import { useSave } from "../_components/useSave";
 import { inputClass, smallButtonClass } from "../_components/styles";
 import { saveProjects } from "./actions";
 import ImageField from "./ImageField";
@@ -35,8 +37,7 @@ export default function ProjectsForm({
   );
   const [openId, setOpenId] = useState<string | null>(null);
   const [uploads, setUploads] = useState(0);
-  const [state, setState] = useState({ ok: false, message: "" });
-  const [pending, startTransition] = useTransition();
+  const { state, pending, dirty, save } = useSave({ headings, items });
   const nextId = useRef(0);
 
   function update(id: string, change: (item: Item) => Partial<Item>) {
@@ -72,15 +73,11 @@ export default function ProjectsForm({
       }),
     };
 
-    startTransition(async () => {
-      try {
-        const result = await saveProjects(payload);
-        setState(result);
-        // Les nouveaux projets reçoivent leur adresse : on la mémorise.
-        if (result.ok) setItems((list) => list.map((item, i) => ({ ...item, slug: result.slugs[i] })));
-      } catch {
-        setState({ ok: false, message: "L’enregistrement a échoué. Réessayez." });
-      }
+    save(async () => {
+      const result = await saveProjects(payload);
+      // Les nouveaux projets reçoivent leur adresse : on la mémorise.
+      if (result.ok) setItems((list) => list.map((item, i) => ({ ...item, slug: result.slugs[i] })));
+      return result;
     });
   }
 
@@ -95,13 +92,18 @@ export default function ProjectsForm({
           Enregistrer.
         </p>
 
-        <ul className="mt-4 space-y-3">
-          {items.map((item, index) => {
+        <SortableList
+          items={items}
+          onReorder={setItems}
+          labelOf={(item) => item.title.fr || "Nouveau projet"}
+          disabled={pending || uploads > 0}
+        >
+          {(item, index) => {
             const open = openId === item.id;
             const label = item.title.fr || "Nouveau projet";
 
             return (
-              <li key={item.id} className="rounded-xl border border-line p-3">
+              <>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -251,10 +253,10 @@ export default function ProjectsForm({
                     </div>
                   )}
                 </div>
-              </li>
+              </>
             );
-          })}
-        </ul>
+          }}
+        </SortableList>
 
         <button type="button" disabled={items.length >= projectLimits.count} onClick={add} className={`${smallButtonClass} mt-4`}>
           + Ajouter un projet
@@ -262,7 +264,7 @@ export default function ProjectsForm({
       </fieldset>
 
       {uploads > 0 && <p className="mt-4 text-sm text-muted">Envoi d’image en cours : patientez avant d’enregistrer.</p>}
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }

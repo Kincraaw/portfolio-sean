@@ -1,11 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import { heroFields, type HeroText } from "@/lib/hero-fields";
 import { updateHero } from "./actions";
 import HeroPreview from "./HeroPreview";
 import SaveBar from "./_components/SaveBar";
+import { useSave } from "./_components/useSave";
 import { inputClass } from "./_components/styles";
 
 const languages: { locale: Locale; title: string }[] = [
@@ -14,17 +15,16 @@ const languages: { locale: Locale; title: string }[] = [
 ];
 
 export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> }) {
-  const [state, action, pending] = useActionState(updateHero, { ok: false, message: "" });
-
   // Saisie en cours, pour que les aperçus suivent la frappe.
   const [draft, setDraft] = useState(texts);
+  const { state, pending, dirty, save } = useSave(draft);
 
   // Envoi manuel : avec <form action>, React viderait la saisie après l'envoi,
   // même en cas d'erreur.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    startTransition(() => action(data));
+    save(() => updateHero({ ok: false, message: "" }, data));
   }
 
   return (
@@ -65,7 +65,7 @@ export default function HeroForm({ texts }: { texts: Record<Locale, HeroText> })
         ))}
       </div>
 
-      <SaveBar state={state} pending={pending} />
+      <SaveBar state={state} pending={pending} dirty={dirty} />
     </form>
   );
 }
